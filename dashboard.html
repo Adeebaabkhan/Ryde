@@ -5560,7 +5560,10 @@
     document.getElementById('dashboardWeekSelect')?.addEventListener('change', (e) => setSelectedWeek(e.target.value));
     document.getElementById('salesWeekSelect')?.addEventListener('change', (e) => setSelectedWeek(e.target.value));
     document.getElementById('salaryWeekSelect')?.addEventListener('change', (e) => setSelectedWeek(e.target.value));
-    document.getElementById('saleDateInput')?.addEventListener('change', updateAddSaleModalCommissionPreview);
+    document.getElementById('saleDateInput')?.addEventListener('change', () => {
+      const pSel = document.getElementById('productSelect');
+      if (pSel && pSel.value) displayProductDetails(pSel.value);
+    });
     document.getElementById('userFilter').addEventListener('change', updateUI);
     document.getElementById('searchInput').addEventListener('input', renderSalesTable);
     document.getElementById('salesStatusFilter').addEventListener('change', renderSalesTable);
@@ -5588,12 +5591,20 @@
     });
 
     // Boot
-    window.addEventListener('DOMContentLoaded', () => {
+    function bootApp() {
       if (checkAuth()) {
+        populateWeekSelectors();
+        updatePeriodVisibility();
         seedDefaultProducts();
         loadAllData();
       }
-    });
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', bootApp);
+    } else {
+      bootApp();
+    }
   
     // Client-side image compression: Scales phone & PC photos to clean avatar thumbnails (< 35KB)
     function compressImageForAvatar(file, maxDim, quality, callback) {
