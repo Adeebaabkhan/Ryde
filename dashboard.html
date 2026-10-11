@@ -1241,12 +1241,18 @@
                 <option value="all">All Admins</option>
               </select>
               <select id="periodSelect" class="select-control">
+                <option value="week" selected>Weekly</option>
+                <option value="today">Daily (Today)</option>
+                <option value="month">Monthly</option>
                 <option value="all">All Time</option>
-                <option value="today">Daily</option>
-                <option value="week">Weekly</option>
-                <option value="month" selected>Monthly</option>
               </select>
+              <select id="dashboardWeekSelect" class="select-control" style="display:none;" title="Select Week"></select>
             </div>
+          </div>
+
+          <!-- Weekly Cutoff Indicator -->
+          <div id="weekRangePill" style="display:none; margin-bottom:12px; font-size:12px; color:var(--primary); font-weight:600; background:var(--primary-soft); padding:6px 14px; border-radius:20px; width:fit-content; border:1px solid var(--border);">
+            📅 Philippines Time (PHT): Sun 12:00 AM – Sat 11:59 PM
           </div>
 
           <!-- Dynamic Stat Cards Grid (Matches IMG_2338.MP4) -->
@@ -1340,11 +1346,12 @@
               <option value="pending">Pending / Stock</option>
             </select>
             <select id="salesPeriodFilter" class="select-control">
-              <option value="all">All Dates</option>
+              <option value="week" selected>Weekly</option>
               <option value="today">Today</option>
-              <option value="week">This Week</option>
               <option value="month">This Month</option>
+              <option value="all">All Dates</option>
             </select>
+            <select id="salesWeekSelect" class="select-control" style="display:none;" title="Select Week"></select>
           </div>
 
           <div class="panel-card" style="padding: 0; overflow: hidden;">
@@ -1483,14 +1490,15 @@
           <div class="page-header">
             <div>
               <h1 class="page-title" id="salaryPageTitle">My Salary</h1>
-              <p class="page-subtitle">Commission payouts and payment history</p>
+              <p class="page-subtitle">Commission payouts and weekly salaries (Sun 12:00 AM – Sat 11:59 PM PHT)</p>
             </div>
             <div class="header-controls">
               <select id="payoutPeriodSelect" class="select-control" onchange="setPayoutPeriod(this.value)">
-                <option value="all">All Time</option>
-                <option value="week">This Week</option>
+                <option value="week" selected>Weekly</option>
                 <option value="month">This Month</option>
+                <option value="all">All Time</option>
               </select>
+              <select id="salaryWeekSelect" class="select-control" onchange="setSalaryWeek(this.value)" style="display:none;" title="Select Week"></select>
             </div>
           </div>
 
@@ -2814,6 +2822,8 @@
           });
           sales.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
           allSalesForTracking = sales;
+          populateWeekSelectors();
+          updatePeriodVisibility();
           updateUI();
           updateNotifications();
         });
@@ -2835,6 +2845,8 @@
           if (!allSalesForTracking || allSalesForTracking.length === 0) {
             allSalesForTracking = sales;
           }
+          populateWeekSelectors();
+          updatePeriodVisibility();
           updateUI();
           updateNotifications();
         });
@@ -2902,11 +2914,233 @@
       `).join('');
     }
 
+    // =================== PHILIPPINES TIME (PHT, UTC+8) & WEEK ENGINE ===================
+    // Weekly Cutoff: Sunday 12:00:00 AM PHT to Saturday 11:59:59.999 PM PHT (7 days)
+    const PHT_TIMEZONE = 'Asia/Manila';
+
+    function getPHTDateString(d = new Date()) {
+      if (!d) return '';
+      if (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.trim())) return d.trim();
+      const dt = (typeof d === 'number' || typeof d === 'string') ? new Date(d) : d;
+      if (isNaN(dt.getTime())) return '';
+      try {
+        return new Intl.DateTimeFormat('en-CA', { timeZone: PHT_TIMEZONE }).format(dt);
+      } catch (e) {
+        const pht = new Date(dt.getTime() + (8 * 60 * 60 * 1000));
+        return pht.toISOString().split('T')[0];
+      }
+    }
+
+    function getSalePHTDate(sale) {
+      if (!sale) return '';
+      if (sale.timestamp && !isNaN(Number(sale.timestamp))) {
+        const str = getPHTDateString(Number(sale.timestamp));
+        if (str) return str;
+      }
+      return sale.date || '';
+    }
+
+    function formatFriendlyDate(dateStr, withYear = false) {
+      if (!dateStr) return '';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const monthName = months[m - 1] || '';
+      return withYear ? `${monthName} ${d}, ${y}` : `${monthName} ${d}`;
+    }
+
+    function getWeekRangePHT(offsetWeeks = 0, refDate = new Date()) {
+      const phtDateStr = getPHTDateString(refDate);
+      const [y, m, d] = phtDateStr.split('-').map(Number);
+      const curr = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+      const dayOfWeek = curr.getUTCDay(); // 0 is Sunday, 6 is Saturday
+
+      const sunday = new Date(curr);
+      sunday.setUTCDate(curr.getUTCDate() - dayOfWeek + (offsetWeeks * 7));
+
+      const saturday = new Date(sunday);
+      saturday.setUTCDate(sunday.getUTCDate() + 6);
+
+      const toStr = (dt) => dt.toISOString().split('T')[0];
+      const startStr = toStr(sunday);
+      const endStr = toStr(saturday);
+
+      const startMs = new Date(`${startStr}T00:00:00+08:00`).getTime();
+      const endMs = new Date(`${endStr}T23:59:59.999+08:00`).getTime();
+
+      let title = '';
+      if (offsetWeeks === 0) {
+        title = 'Current Week';
+      } else if (offsetWeeks === -1) {
+        title = 'Last Week';
+      } else {
+        title = `${Math.abs(offsetWeeks)} Weeks Ago`;
+      }
+      const friendlyRange = `${formatFriendlyDate(startStr)} – ${formatFriendlyDate(endStr, true)}`;
+      const label = `${title} (${friendlyRange})`;
+
+      return {
+        id: `week_${startStr}_${endStr}`,
+        offset: offsetWeeks,
+        startStr,
+        endStr,
+        startMs,
+        endMs,
+        friendlyRange,
+        label
+      };
+    }
+
+    function getWeekRangeForDate(dateOrTimestamp) {
+      const phtDateStr = getPHTDateString(dateOrTimestamp);
+      if (!phtDateStr) return getWeekRangePHT(0);
+      const [y, m, d] = phtDateStr.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+      const dayOfWeek = dt.getUTCDay();
+      const sunday = new Date(dt);
+      sunday.setUTCDate(dt.getUTCDate() - dayOfWeek);
+      const saturday = new Date(sunday);
+      saturday.setUTCDate(sunday.getUTCDate() + 6);
+      const toStr = (x) => x.toISOString().split('T')[0];
+      const startStr = toStr(sunday);
+      const endStr = toStr(saturday);
+      return {
+        id: `week_${startStr}_${endStr}`,
+        startStr,
+        endStr,
+        startMs: new Date(`${startStr}T00:00:00+08:00`).getTime(),
+        endMs: new Date(`${endStr}T23:59:59.999+08:00`).getTime(),
+        friendlyRange: `${formatFriendlyDate(startStr)} – ${formatFriendlyDate(endStr, true)}`,
+        label: `${formatFriendlyDate(startStr)} – ${formatFriendlyDate(endStr, true)}`
+      };
+    }
+
+    function isSaleInWeek(sale, weekRange) {
+      if (!sale || !weekRange) return false;
+      if (sale.timestamp && !isNaN(Number(sale.timestamp))) {
+        const ts = Number(sale.timestamp);
+        if (ts >= weekRange.startMs && ts <= weekRange.endMs) return true;
+      }
+      const saleDate = getSalePHTDate(sale);
+      if (saleDate) {
+        return saleDate >= weekRange.startStr && saleDate <= weekRange.endStr;
+      }
+      return false;
+    }
+
+    let selectedWeekId = getWeekRangePHT(0).id;
+
+    function getSelectedWeekRange() {
+      if (selectedWeekId) {
+        const parts = selectedWeekId.split('_');
+        if (parts.length === 3) {
+          const startStr = parts[1];
+          const endStr = parts[2];
+          const currentRange = getWeekRangePHT(0);
+          const lastRange = getWeekRangePHT(-1);
+          let title = '';
+          if (startStr === currentRange.startStr) title = 'Current Week';
+          else if (startStr === lastRange.startStr) title = 'Last Week';
+          else title = `${formatFriendlyDate(startStr)} – ${formatFriendlyDate(endStr, true)}`;
+          const friendlyRange = `${formatFriendlyDate(startStr)} – ${formatFriendlyDate(endStr, true)}`;
+          const label = (title === friendlyRange) ? title : `${title} (${friendlyRange})`;
+
+          return {
+            id: selectedWeekId,
+            startStr,
+            endStr,
+            startMs: new Date(`${startStr}T00:00:00+08:00`).getTime(),
+            endMs: new Date(`${endStr}T23:59:59.999+08:00`).getTime(),
+            friendlyRange,
+            label
+          };
+        }
+      }
+      return getWeekRangePHT(0);
+    }
+
+    function populateWeekSelectors() {
+      const selectors = [
+        document.getElementById('dashboardWeekSelect'),
+        document.getElementById('salesWeekSelect'),
+        document.getElementById('salaryWeekSelect')
+      ].filter(Boolean);
+
+      if (selectors.length === 0) return;
+
+      const weeks = [];
+      for (let i = 0; i >= -15; i--) {
+        weeks.push(getWeekRangePHT(i));
+      }
+
+      if (Array.isArray(sales)) {
+        sales.forEach(s => {
+          const d = getSalePHTDate(s);
+          if (d) {
+            const range = getWeekRangeForDate(d);
+            if (!weeks.some(w => w.startStr === range.startStr)) {
+              weeks.push(range);
+            }
+          }
+        });
+      }
+
+      weeks.sort((a, b) => b.startMs - a.startMs);
+      const activeRange = getSelectedWeekRange();
+
+      const html = weeks.map(w => `
+        <option value="${w.id}" ${w.startStr === activeRange.startStr ? 'selected' : ''}>
+          ${w.label}
+        </option>
+      `).join('');
+
+      selectors.forEach(sel => {
+        sel.innerHTML = html;
+        sel.value = activeRange.id;
+      });
+    }
+
+    function setSelectedWeek(weekId) {
+      if (!weekId) return;
+      selectedWeekId = weekId;
+      ['dashboardWeekSelect', 'salesWeekSelect', 'salaryWeekSelect'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.value !== weekId) el.value = weekId;
+      });
+
+      const range = getSelectedWeekRange();
+      const pill = document.getElementById('weekRangePill');
+      if (pill) {
+        pill.innerHTML = `📅 <strong>${range.label}</strong> (Sun 12:00 AM – Sat 11:59 PM PHT)`;
+      }
+
+      updateUI();
+    }
+
+    function updatePeriodVisibility() {
+      const p = document.getElementById('periodSelect')?.value;
+      const weekSel = document.getElementById('dashboardWeekSelect');
+      const pill = document.getElementById('weekRangePill');
+      const isDashWeekly = (p === 'week');
+      if (weekSel) weekSel.style.display = isDashWeekly ? 'inline-block' : 'none';
+      if (pill) {
+        pill.style.display = isDashWeekly ? 'inline-block' : 'none';
+        const range = getSelectedWeekRange();
+        pill.innerHTML = `📅 <strong>${range.label}</strong> (Sun 12:00 AM – Sat 11:59 PM PHT)`;
+      }
+
+      const sp = document.getElementById('salesPeriodFilter')?.value;
+      const salesWeekSel = document.getElementById('salesWeekSelect');
+      if (salesWeekSel) salesWeekSel.style.display = (sp === 'week') ? 'inline-block' : 'none';
+
+      const pp = document.getElementById('payoutPeriodSelect')?.value;
+      const salaryWeekSel = document.getElementById('salaryWeekSelect');
+      if (salaryWeekSel) salaryWeekSel.style.display = (pp === 'week') ? 'inline-block' : 'none';
+    }
+
     // =================== DASHBOARD STATS & CHARTS ===================
     function getFilteredSales(ignoreUserFilter = false, customPeriod = null) {
-      const activePeriod = customPeriod || document.getElementById('periodSelect').value || 'all';
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
+      const activePeriod = customPeriod || document.getElementById('periodSelect').value || 'week';
+      const todayPhtStr = getPHTDateString(new Date());
 
       let filtered = [...sales];
 
@@ -2923,19 +3157,16 @@
       }
 
       if (activePeriod === 'today') {
-        filtered = filtered.filter(s => {
-          const d = new Date(s.date);
-          d.setHours(0, 0, 0, 0);
-          return d.getTime() === today.getTime();
-        });
+        filtered = filtered.filter(s => getSalePHTDate(s) === todayPhtStr);
       } else if (activePeriod === 'week') {
-        const weekAgo = new Date(today);
-        weekAgo.setDate(today.getDate() - 7);
-        filtered = filtered.filter(s => new Date(s.date) >= weekAgo);
+        const weekRange = getSelectedWeekRange();
+        filtered = filtered.filter(s => isSaleInWeek(s, weekRange));
       } else if (activePeriod === 'month') {
-        const monthAgo = new Date(today);
-        monthAgo.setMonth(today.getMonth() - 1);
-        filtered = filtered.filter(s => new Date(s.date) >= monthAgo);
+        const currentYearMonth = todayPhtStr.substring(0, 7);
+        filtered = filtered.filter(s => {
+          const sDate = getSalePHTDate(s);
+          return sDate && sDate.startsWith(currentYearMonth);
+        });
       }
 
       return filtered;
@@ -2998,19 +3229,20 @@
       const ownerEarnings = totalProfit - totalSalary;
       const avgSaleValue = officialCount > 0 ? officialSales / officialCount : 0;
 
-      // Today & This Week stats
-      const todayStr = new Date().toISOString().split('T')[0];
-      const weekAgo = new Date();
-      weekAgo.setDate(weekAgo.getDate() - 7);
+      // Today & Current Week stats (Asia/Manila, UTC+8)
+      const todayStr = getPHTDateString(new Date());
+      const currentWeekRange = getWeekRangePHT(0);
 
       let todayAmount = 0, todayCount = 0, weekAmount = 0, weekCount = 0;
       allUserScoped.forEach(s => {
+        if (!s.sold) return;
         const rev = ((parseFloat(s.price) || 0) * (parseInt(s.quantity) || 1)) + (parseFloat(s.tip) || 0);
-        if (s.date === todayStr) {
+        const sDate = getSalePHTDate(s);
+        if (sDate === todayStr) {
           todayAmount += rev;
           todayCount += 1;
         }
-        if (new Date(s.date) >= weekAgo) {
+        if (isSaleInWeek(s, currentWeekRange)) {
           weekAmount += rev;
           weekCount += 1;
         }
@@ -3037,8 +3269,8 @@
             { label: 'Qty Sold', value: String(totalQty), sub: `${filtered.length} transactions`, icon: ICONS.chart },
             { label: 'Avg Sale Value', value: formatCurrency(avgSaleValue), sub: 'Per order', icon: ICONS.target },
             { label: 'Pending Review', value: String(pendingCount), sub: 'In stock / pending', icon: ICONS.clock },
-            { label: 'Today', value: formatCurrency(todayAmount), sub: `${todayCount} sales`, icon: ICONS.calendar },
-            { label: 'This Week', value: formatCurrency(weekAmount), sub: `${weekCount} sales`, icon: ICONS.calendar },
+            { label: 'Today (PHT)', value: formatCurrency(todayAmount), sub: `${todayCount} sales`, icon: ICONS.calendar },
+            { label: 'This Week (PHT)', value: formatCurrency(weekAmount), sub: `${weekCount} sales`, icon: ICONS.calendar },
             { label: 'Best Seller', value: bestSeller, sub: maxItemQty ? `${maxItemQty} sold` : '', icon: ICONS.award },
             { label: 'Active Accounts', value: String(accounts.length), sub: 'Account tracker', icon: ICONS.box }
           ]
@@ -3050,8 +3282,8 @@
             { label: 'Qty Sold', value: String(totalQty), sub: `${filtered.length} orders`, icon: ICONS.chart },
             { label: 'Pending', value: String(pendingCount), sub: '0 rejected', icon: ICONS.clock },
             { label: 'Avg Sale Value', value: formatCurrency(avgSaleValue), sub: 'Per order', icon: ICONS.target },
-            { label: 'Today', value: formatCurrency(todayAmount), sub: `${todayCount} sales`, icon: ICONS.calendar },
-            { label: 'This Week', value: formatCurrency(weekAmount), sub: `${weekCount} sales`, icon: ICONS.calendar },
+            { label: 'Today (PHT)', value: formatCurrency(todayAmount), sub: `${todayCount} sales`, icon: ICONS.calendar },
+            { label: 'This Week (PHT)', value: formatCurrency(weekAmount), sub: `${weekCount} sales`, icon: ICONS.calendar },
             { label: 'Best Seller', value: bestSeller, sub: maxItemQty ? `${maxItemQty} sold` : '', icon: ICONS.award }
           ];
 
@@ -3068,12 +3300,15 @@
       // Also update Salary view summary cards
       const salaryGrid = document.getElementById('salaryStatsGrid');
       if (salaryGrid) {
+        const periodNote = (document.getElementById('payoutPeriodSelect')?.value === 'week')
+          ? getSelectedWeekRange().label
+          : 'All Time';
         salaryGrid.innerHTML = `
           <div class="stat-card">
             ${ICONS.dollar}
             <p class="stat-label">Total Earned Salary</p>
             <p class="stat-value">${formatCurrency(totalSalary)}</p>
-            <p class="stat-sub">Profit × Rate%</p>
+            <p class="stat-sub">${periodNote}</p>
           </div>
           <div class="stat-card">
             ${ICONS.check}
@@ -3329,7 +3564,20 @@
       return (unitProfit * rate) / 100;
     }
 
-    function getEffectiveSaleUnitCommission(sale, contextSales = sales) {
+    function getUserWeeklyVerifiedSales(targetUser, weekRange = getSelectedWeekRange()) {
+      if (!targetUser) return 0;
+      const uKey = sanitizeUserKey(targetUser.username || targetUser.userKey || '');
+      const uId = targetUser.id || targetUser.userId;
+      return (sales || []).reduce((sum, s) => {
+        if (!s.sold) return sum;
+        const match = (uId && String(s.userId) === String(uId)) || (uKey && s.userKey === uKey);
+        if (!match) return sum;
+        if (!isSaleInWeek(s, weekRange)) return sum;
+        return sum + ((parseFloat(s.price) || 0) * (parseInt(s.quantity) || 1)) + (parseFloat(s.tip) || 0);
+      }, 0);
+    }
+
+    function getEffectiveSaleUnitCommission(sale, contextSales = null) {
       if (!sale) return 0;
       if (sale.customCommission !== undefined && sale.customCommission !== null && sale.customCommission !== '') {
         return Number(sale.customCommission) || 0;
@@ -3337,7 +3585,16 @@
       const u = users.find(x => String(x.id) === String(sale.userId) || sanitizeUserKey(x.username) === sale.userKey)
         || { id: sale.userId, username: sale.soldBy, userKey: sale.userKey, role: sale.userRole || 'admin', commissionMode: 'bracket' };
       const prod = findProductById(sale.productId);
-      const userSalesTotal = Math.max(getUserTotalVerifiedSales(u, contextSales), (Number(sale.price) || 0) * (parseInt(sale.quantity) || 1));
+
+      // Default to that sale's specific calendar week if context is not explicitly passed
+      let scopedSales = contextSales;
+      if (!scopedSales) {
+        const saleDate = getSalePHTDate(sale);
+        const saleWeek = getWeekRangeForDate(saleDate);
+        scopedSales = (sales || []).filter(s => isSaleInWeek(s, saleWeek));
+      }
+
+      const userSalesTotal = Math.max(getUserTotalVerifiedSales(u, scopedSales), (Number(sale.price) || 0) * (parseInt(sale.quantity) || 1));
       return calculateUnitCommission(prod, sale.price, sale.buyPrice, u, userSalesTotal);
     }
 
@@ -3367,7 +3624,8 @@
         filtered = filtered.filter(s => !s.sold);
       }
 
-      document.getElementById('salesCountSubtitle').textContent = `${filtered.length} record${filtered.length === 1 ? '' : 's'}`;
+      const weekLabel = (dateFilter === 'week') ? ` • ${getSelectedWeekRange().friendlyRange} (PHT)` : '';
+      document.getElementById('salesCountSubtitle').textContent = `${filtered.length} record${filtered.length === 1 ? '' : 's'}${weekLabel}`;
 
       if (filtered.length === 0) {
         emptyBox.style.display = 'flex';
@@ -3454,7 +3712,7 @@
       }
       populateAccountEmailDatalist();
       if (document.getElementById('saleDateInput')) {
-        document.getElementById('saleDateInput').value = new Date().toISOString().split('T')[0];
+        document.getElementById('saleDateInput').value = getPHTDateString(new Date());
       }
       if (document.getElementById('saleCustomCommissionInput')) {
         document.getElementById('saleCustomCommissionInput').value = '';
@@ -3615,7 +3873,9 @@
       const userBuy = buyPriceInput && buyPriceInput.value !== '' ? parseFloat(buyPriceInput.value) : baseBuy;
 
       const targetUser = getSelectedSaleTargetUser();
-      const existingUserSales = getUserTotalVerifiedSales(targetUser);
+      const chosenSaleDate = document.getElementById('saleDateInput')?.value || getPHTDateString(new Date());
+      const saleWeekRange = getWeekRangeForDate(chosenSaleDate);
+      const existingUserSales = getUserWeeklyVerifiedSales(targetUser, saleWeekRange);
       const projectedTotalSales = existingUserSales + (userPrice * qty);
       const activeRate = (targetUser && (targetUser.role || '').toLowerCase() === 'owner')
         ? 100
@@ -3809,8 +4069,14 @@
       const targetUserId = targetUser ? targetUser.id : currentSession.id;
       const targetUserRole = targetUser ? targetUser.role : currentSession.role;
 
+      const chosenDate = (isOwner() && document.getElementById('saleDateInput')?.value)
+        ? document.getElementById('saleDateInput').value
+        : (isEditing && editingSale.date ? editingSale.date : getPHTDateString(new Date()));
+      const saleWeekRange = getWeekRangeForDate(chosenDate);
+
       const customCommInput = document.getElementById('saleCustomCommissionInput');
-      const projectedSales = getUserTotalVerifiedSales(targetUser) + (price * quantity);
+      const existingUserSales = getUserWeeklyVerifiedSales(targetUser, saleWeekRange);
+      const projectedSales = existingUserSales + (price * quantity);
       let commissionAmount = calculateUnitCommission(product, price, buyPrice, targetUser, projectedSales);
       let hasCustomCommission = false;
       if (isOwner() && customCommInput && customCommInput.value !== '') {
@@ -3826,9 +4092,6 @@
         if (matchedAcc) accountId = matchedAcc.id;
       }
       const profileNumber = document.getElementById('profileNumberSelect').value ? parseInt(document.getElementById('profileNumberSelect').value) : null;
-      const chosenDate = (isOwner() && document.getElementById('saleDateInput')?.value)
-        ? document.getElementById('saleDateInput').value
-        : (isEditing && editingSale.date ? editingSale.date : new Date().toISOString().split('T')[0]);
 
       const newSale = {
         id: saleId,
@@ -3902,7 +4165,7 @@
               : '';
         }
         if (document.getElementById('saleDateInput')) {
-          document.getElementById('saleDateInput').value = sale.date || new Date().toISOString().split('T')[0];
+          document.getElementById('saleDateInput').value = sale.date || getPHTDateString(sale.timestamp) || getPHTDateString(new Date());
         }
         if (document.getElementById('saleAssignedUserSelect')) {
           const matchUser = users.find(u => String(u.id) === String(sale.userId) || sanitizeUserKey(u.username) === sale.userKey);
@@ -4052,7 +4315,7 @@
           totalPrice: (price * qty) + tip,
           totalCommission: (comm * qty) + tip,
           sold: row.querySelector('.bulk-status').value === 'yes',
-          date: new Date().toISOString().split('T')[0],
+          date: getPHTDateString(new Date()),
           timestamp: Date.now()
         });
         saved++;
@@ -4227,7 +4490,7 @@
         sharedPrice: sellPrice,
         fullPrice: sellPrice,
         totalProfiles: type === 'Shared' ? 2 : 1,
-        updatedDate: new Date().toISOString().split('T')[0]
+        updatedDate: getPHTDateString(new Date())
       };
       delete updated.isFromProducts;
 
@@ -4268,7 +4531,7 @@
         sharedPrice: sellPrice,
         fullPrice: sellPrice,
         totalProfiles: type === 'Shared' ? 2 : 1,
-        createdAt: new Date().toISOString().split('T')[0]
+        createdAt: getPHTDateString(new Date())
       };
 
       showSyncingIndicator();
@@ -4522,7 +4785,7 @@
         totalProfiles,
         profileType,
         slotsPerProfile,
-        createdDate: new Date().toISOString().split('T')[0],
+        createdDate: getPHTDateString(new Date()),
         createdBy: currentSession.username
       });
 
@@ -4669,7 +4932,7 @@
     }
 
     async function recalculateAllSalesCommissions() {
-      if (!isOwner() || !confirm('Recalculate commission on all non-custom Admin sales using current rules (Sales - Capital = Profit, Profit × Rate% = Salary)?')) return;
+      if (!isOwner() || !confirm('Recalculate commission on all non-custom Admin sales using weekly rules (Sales - Capital = Profit, Profit × Weekly Rate% = Salary)?')) return;
       showSyncingIndicator();
       let count = 0;
       for (const s of sales) {
@@ -4678,8 +4941,12 @@
         const prod = findProductById(s.productId);
         const u = users.find(x => String(x.id) === String(s.userId) || sanitizeUserKey(x.username) === s.userKey)
           || { id: s.userId, username: s.soldBy, userKey: s.userKey, role: 'admin', commissionMode: 'bracket' };
-        const userSalesTotal = Math.max(getUserTotalVerifiedSales(u, sales), (Number(s.price) || 0) * (parseInt(s.quantity) || 1));
-        const newUnitComm = calculateUnitCommission(prod, s.price, s.buyPrice, u, userSalesTotal);
+        const saleDate = getSalePHTDate(s);
+        const saleWeek = getWeekRangeForDate(saleDate);
+        const userWeekSales = (sales || []).filter(x => (String(x.userId) === String(u.id) || x.userKey === sanitizeUserKey(u.username)) && x.sold && isSaleInWeek(x, saleWeek));
+        const userWeekSalesTotal = Math.max(userWeekSales.reduce((sum, x) => sum + ((parseFloat(x.price) || 0) * (parseInt(x.quantity) || 1)) + (parseFloat(x.tip) || 0), 0), (Number(s.price) || 0) * (parseInt(s.quantity) || 1));
+
+        const newUnitComm = calculateUnitCommission(prod, s.price, s.buyPrice, u, userWeekSalesTotal);
         const qty = parseInt(s.quantity) || 1;
         await getRef(`sales/${s.userKey}/${s.id}`).update({
           commission: newUnitComm,
@@ -4809,6 +5076,13 @@
     // =================== PAYOUTS & SALARY VIEW ===================
     function setPayoutPeriod(period) {
       currentPayoutPeriod = period;
+      updatePeriodVisibility();
+      autoCalculatePayouts();
+      refreshPayoutViews();
+    }
+
+    function setSalaryWeek(weekId) {
+      setSelectedWeek(weekId);
       autoCalculatePayouts();
       refreshPayoutViews();
     }
@@ -4818,8 +5092,8 @@
       const adminUsers = users.filter(u => (u.role || '').toLowerCase() === 'admin');
       adminUsers.forEach(user => {
         const uKey = sanitizeUserKey(user.username);
-        const userSales = sales.filter(s => (String(s.userId) === String(user.id) || s.userKey === uKey) && s.sold);
-        const totalCommission = userSales.reduce((sum, s) => sum + (getEffectiveSaleUnitCommission(s, sales) * (parseInt(s.quantity) || 1)) + (parseFloat(s.tip) || 0), 0);
+        const userSales = (sales || []).filter(s => (String(s.userId) === String(user.id) || s.userKey === uKey) && s.sold);
+        const totalCommission = userSales.reduce((sum, s) => sum + (getEffectiveSaleUnitCommission(s) * (parseInt(s.quantity) || 1)) + (parseFloat(s.tip) || 0), 0);
         const paidTotal = payouts
           .filter(p => String(p.userId) === String(user.id) && p.status === 'paid')
           .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
@@ -4836,7 +5110,7 @@
               userId: user.id,
               amount: outstanding,
               status: 'pending',
-              date: new Date().toISOString().split('T')[0]
+              date: getPHTDateString(new Date())
             });
           }
         } else if (existingPending) {
@@ -4848,6 +5122,63 @@
     function refreshPayoutViews() {
       const container = document.getElementById('payoutListMain');
       if (!container) return;
+
+      const isWeekly = (currentPayoutPeriod === 'week');
+      if (isWeekly) {
+        const selectedWeek = getSelectedWeekRange();
+        const adminUsers = users.filter(u => (u.role || '').toLowerCase() === 'admin');
+        const targetAdmins = isOwner() ? adminUsers : adminUsers.filter(u => String(u.id) === String(currentSession.id));
+
+        if (targetAdmins.length === 0) {
+          container.innerHTML = `<p style="color:var(--muted-foreground); font-size:13px;">No admin records found.</p>`;
+          return;
+        }
+
+        container.innerHTML = targetAdmins.map(user => {
+          const uKey = sanitizeUserKey(user.username);
+          const userWeekSales = (sales || []).filter(s => (String(s.userId) === String(user.id) || s.userKey === uKey) && s.sold && isSaleInWeek(s, selectedWeek));
+          const totals = userWeekSales.reduce((acc, s) => {
+            const qty = parseInt(s.quantity) || 1;
+            const price = parseFloat(s.price) || 0;
+            const buy = parseFloat(s.buyPrice) || 0;
+            const tip = parseFloat(s.tip) || 0;
+            acc.sales += (price * qty) + tip;
+            acc.capital += buy * qty;
+            acc.profit += ((price - buy) * qty) + tip;
+            acc.salary += (getEffectiveSaleUnitCommission(s, userWeekSales) * qty) + tip;
+            acc.items += qty;
+            return acc;
+          }, { sales: 0, capital: 0, profit: 0, salary: 0, items: 0 });
+
+          const tierRate = getCommissionRateForProfit(totals.sales, user.id);
+          const name = (user.customName || user.username).replace(/^@/, '');
+          const payoutId = `week_${user.id}_${selectedWeek.id}`;
+
+          return `
+            <div style="display:flex; flex-direction:column; gap:8px; padding:14px; background:var(--muted); border-radius:12px; margin-bottom:10px; border:1px solid var(--border);">
+              <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                <div>
+                  <div style="font-weight:600; font-size:15px;">${name} <span style="font-size:12px; font-weight:normal; color:var(--muted-foreground);">(@${user.username.replace(/^@/, '')})</span></div>
+                  <div style="font-size:11px; color:var(--muted-foreground);">${selectedWeek.label} • ${totals.items} verified items (${tierRate}% tier)</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span style="font-size:17px; font-weight:700; color:var(--primary);">${formatCurrency(totals.salary)}</span>
+                  ${(isOwner() && totals.salary > 0) ? `
+                    <button class="btn btn-sm btn-primary" onclick="openMarkPaidModal('${payoutId}', '${user.id}', ${totals.salary.toFixed(2)})">Pay / Record</button>
+                  ` : ''}
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; font-size:11px; background:rgba(0,0,0,0.03); padding:8px 10px; border-radius:8px;">
+                <div>Week Sales: <strong>${formatCurrency(totals.sales)}</strong></div>
+                <div>Net Profit: <strong style="color:var(--success);">${formatCurrency(totals.profit)}</strong></div>
+                <div>Weekly Salary: <strong style="color:var(--primary);">${formatCurrency(totals.salary)}</strong></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
       let pending = payouts.filter(p => p.status === 'pending');
       if (!isOwner()) {
         pending = pending.filter(p => String(p.userId) === String(currentSession.id));
@@ -4892,18 +5223,26 @@
       const notes = document.getElementById('paymentNotes').value || 'N/A';
 
       const historyId = Date.now();
-      const paidDate = new Date().toISOString().split('T')[0];
+      const paidDate = getPHTDateString(new Date());
+      const selectedWeek = getSelectedWeekRange();
+      const periodLabel = (currentPayoutPeriod === 'week')
+        ? selectedWeek.label
+        : (currentPayoutPeriod === 'all' ? 'All Time' : currentPayoutPeriod);
 
       showSyncingIndicator();
       getRef('payoutHistory/' + historyId).set({
         id: historyId, userId, amount, method, reference, notes,
-        period: currentPayoutPeriod, paidDate, timestamp: historyId
+        period: periodLabel, weekId: selectedWeek.id, paidDate, timestamp: historyId
       }).then(() => {
-        return getRef('payouts/' + payoutId).update({ amount, status: 'paid', paidDate, method, reference });
+        if (!payoutId.startsWith('week_')) {
+          return getRef('payouts/' + payoutId).update({ amount, status: 'paid', paidDate, method, reference });
+        }
+        return Promise.resolve();
       }).then(() => {
         closeMarkPaidModal();
         loadPayoutHistory();
         autoCalculatePayouts();
+        refreshPayoutViews();
         showToast('Payout recorded!');
       });
     }
@@ -5013,7 +5352,7 @@
           role,
           commissionMode,
           profitPercent,
-          createdDate: new Date().toISOString().split('T')[0]
+          createdDate: getPHTDateString(new Date())
         }).then(() => {
           this.reset();
           closeUserModal();
@@ -5199,7 +5538,7 @@
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'sales_' + new Date().toISOString().split('T')[0] + '.csv';
+      a.download = 'sales_' + getPHTDateString(new Date()) + '.csv';
       a.click();
       showToast('CSV exported!');
     }
@@ -5214,11 +5553,21 @@
     }
 
     // Event Listeners
-    document.getElementById('periodSelect').addEventListener('change', updateUI);
+    document.getElementById('periodSelect').addEventListener('change', () => {
+      updatePeriodVisibility();
+      updateUI();
+    });
+    document.getElementById('dashboardWeekSelect')?.addEventListener('change', (e) => setSelectedWeek(e.target.value));
+    document.getElementById('salesWeekSelect')?.addEventListener('change', (e) => setSelectedWeek(e.target.value));
+    document.getElementById('salaryWeekSelect')?.addEventListener('change', (e) => setSelectedWeek(e.target.value));
+    document.getElementById('saleDateInput')?.addEventListener('change', updateAddSaleModalCommissionPreview);
     document.getElementById('userFilter').addEventListener('change', updateUI);
     document.getElementById('searchInput').addEventListener('input', renderSalesTable);
     document.getElementById('salesStatusFilter').addEventListener('change', renderSalesTable);
-    document.getElementById('salesPeriodFilter').addEventListener('change', renderSalesTable);
+    document.getElementById('salesPeriodFilter').addEventListener('change', () => {
+      updatePeriodVisibility();
+      renderSalesTable();
+    });
     document.getElementById('btnExport').addEventListener('click', exportToCSV);
     document.getElementById('btnClearAll').addEventListener('click', clearAllData);
     document.getElementById('btnLogout').addEventListener('click', () => {
