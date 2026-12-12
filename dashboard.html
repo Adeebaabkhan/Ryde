@@ -162,8 +162,8 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 9px 12px;
-      border-radius: 12px;
+      padding: 9px 14px;
+      border-radius: 9999px;
       font-size: 13px;
       font-weight: 500;
       color: var(--sidebar-foreground);
@@ -189,7 +189,27 @@
     .nav-item.active {
       background-color: var(--primary);
       color: var(--primary-foreground);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 4px 14px var(--primary-soft);
+    }
+
+    .nav-count-badge {
+      margin-left: auto;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 9999px;
+      background-color: rgba(245, 158, 11, 0.2);
+      color: var(--warning);
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-item.active .nav-count-badge {
+      background-color: rgba(255, 255, 255, 0.22);
+      color: #fff;
     }
 
     .sidebar-footer {
@@ -491,11 +511,13 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 16px;
-      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
 
     .stat-card:hover {
       border-color: rgba(158, 42, 59, 0.45);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
     }
 
     .stat-icon {
@@ -514,6 +536,7 @@
       font-size: 18px;
       font-weight: 700;
       color: var(--foreground);
+      font-variant-numeric: tabular-nums;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -523,6 +546,65 @@
       font-size: 10px;
       color: var(--muted-foreground);
       margin-top: 2px;
+    }
+
+    /* Compact Inventory Strip (inspired by Clemencyi v2) */
+    .inventory-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .inventory-strip {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+
+    .inv-mini-card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .inv-mini-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .inv-mini-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .inv-mini-icon svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .inv-mini-label {
+      font-size: 10px;
+      color: var(--muted-foreground);
+      line-height: 1.2;
+    }
+
+    .inv-mini-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--foreground);
+      font-variant-numeric: tabular-nums;
     }
 
     .c-chart-1 { color: var(--chart-1); }
@@ -566,6 +648,10 @@
     @media (min-width: 1024px) {
       .charts-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .charts-grid.three-col {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
 
@@ -720,6 +806,7 @@
       border-bottom: 1px solid var(--border);
       color: var(--foreground);
       vertical-align: middle;
+      font-variant-numeric: tabular-nums;
     }
 
     table.clean-table tbody tr:last-child td {
@@ -759,6 +846,38 @@
     .badge-secondary {
       background-color: var(--muted);
       color: var(--muted-foreground);
+    }
+
+    .badge-stock-ok {
+      background-color: rgba(34, 197, 94, 0.14);
+      color: var(--success);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .badge-stock-out {
+      background-color: rgba(239, 68, 68, 0.14);
+      color: var(--destructive);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .custom-range-bar {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: -6px 0 14px;
+      padding: 10px 12px;
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .custom-range-bar.show {
+      display: flex;
     }
 
     /* Empty State */
@@ -877,6 +996,11 @@
       display: flex;
     }
 
+    @keyframes modal-pop {
+      from { opacity: 0; transform: scale(0.96) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
     .modal-dialog {
       background-color: var(--background);
       border: 1px solid var(--border);
@@ -888,6 +1012,7 @@
       padding: 22px;
       position: relative;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      animation: modal-pop 0.16s ease-out;
     }
 
     .modal-dialog.wide {
@@ -1369,6 +1494,7 @@
         <button class="nav-item" data-view="sales">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
           <span id="navLabelSales">My Sales</span>
+          <span class="nav-count-badge" id="navPendingBadge" style="display:none;">0</span>
         </button>
 
         <button class="nav-item" data-view="accounts">
@@ -1429,6 +1555,11 @@
         </div>
 
         <div class="header-right">
+          <button type="button" class="btn btn-primary btn-sm" id="headerQuickAddBtn" onclick="openAddSaleModal()" style="border-radius:9999px; padding:0 12px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            <span>Add Sale</span>
+          </button>
+
           <div id="syncStatus" class="sync-badge connected">
             <span class="sync-dot"></span>
             <span id="syncStatusText">Synced</span>
@@ -1490,8 +1621,11 @@
           <!-- Dynamic Stat Cards Grid (Matches IMG_2338.MP4) -->
           <div id="dashboardStatsGrid" class="stats-grid"></div>
 
+          <!-- Compact Inventory & Slot Summary Strip -->
+          <div id="dashboardInventoryStrip" class="inventory-strip"></div>
+
           <!-- Charts Grid -->
-          <div class="charts-grid">
+          <div class="charts-grid three-col">
             <div class="panel-card">
               <div class="panel-title">
                 <span>Sales Status</span>
@@ -1506,6 +1640,14 @@
               </div>
               <div class="chart-box">
                 <canvas id="salesChart"></canvas>
+              </div>
+            </div>
+            <div class="panel-card">
+              <div class="panel-title">
+                <span>Sales by Item</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="itemSalesChart"></canvas>
               </div>
             </div>
           </div>
@@ -1580,10 +1722,35 @@
             <select id="salesPeriodFilter" class="select-control">
               <option value="week" selected>Weekly</option>
               <option value="today">Today</option>
+              <option value="yesterday">Yesterday</option>
+              <option value="last_week">Last Week</option>
               <option value="month">This Month</option>
+              <option value="custom">Custom Range</option>
               <option value="all">All Dates</option>
             </select>
             <select id="salesWeekSelect" class="select-control" style="display:none;" title="Select Week"></select>
+          </div>
+
+          <div id="salesCustomRangeBar" class="custom-range-bar">
+            <span style="font-size:12px; font-weight:600; color:var(--muted-foreground);">Range:</span>
+            <div class="date-picker-wrap" data-date-picker="salesCustomStartInput" style="width:155px;">
+              <input type="hidden" id="salesCustomStartInput">
+              <button type="button" class="date-picker-trigger" id="salesCustomStartInputTrigger" onclick="toggleCalendarPopover('salesCustomStartInput')" style="height:32px; font-size:12px; padding:0 10px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+                <span id="salesCustomStartInputDisplay">Dec 6, 2026</span>
+              </button>
+              <div class="calendar-popover" id="salesCustomStartInputPopover"></div>
+            </div>
+            <span style="font-size:12px; color:var(--muted-foreground);">to</span>
+            <div class="date-picker-wrap" data-date-picker="salesCustomEndInput" style="width:155px;">
+              <input type="hidden" id="salesCustomEndInput">
+              <button type="button" class="date-picker-trigger" id="salesCustomEndInputTrigger" onclick="toggleCalendarPopover('salesCustomEndInput')" style="height:32px; font-size:12px; padding:0 10px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+                <span id="salesCustomEndInputDisplay">Dec 12, 2026</span>
+              </button>
+              <div class="calendar-popover" id="salesCustomEndInputPopover"></div>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" onclick="renderSalesTable()">Apply</button>
           </div>
 
           <div class="panel-card" style="padding: 0; overflow: hidden;">
@@ -1603,6 +1770,7 @@
                     <th>Product</th>
                     <th>Buyer</th>
                     <th>Account Email</th>
+                    <th>Stock</th>
                     <th>Type / Warranty</th>
                     <th>Qty</th>
                     <th>Price</th>
@@ -2451,6 +2619,17 @@
     </div>
   </div>
 
+  <!-- Account Quick-Info Modal -->
+  <div id="accountQuickModal" class="modal">
+    <div class="modal-dialog" style="max-width:420px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="accountQuickTitle">Account Details</h3>
+        <button type="button" class="modal-close-btn" onclick="closeAccountQuickModal()">✕</button>
+      </div>
+      <div id="accountQuickBody" class="form-grid" style="gap:10px;"></div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="toast">
     <span id="toastIcon">✓</span>
@@ -3152,20 +3331,56 @@
     function updateNotifications() {
       const notifList = document.getElementById('notifList');
       const notifBadge = document.getElementById('notifBadge');
-      const recent = sales.slice(0, 8);
-      if (recent.length === 0) {
+      const items = [];
+
+      const pendingCount = sales.filter(s => !s.sold).length;
+      if (pendingCount > 0) {
+        items.push(`
+          <div class="notif-item" style="background:rgba(245, 158, 11, 0.08); cursor:pointer;" onclick="switchView('sales'); document.getElementById('notifPopover').classList.remove('open');">
+            <div style="font-weight:600; color:var(--warning);">⏳ ${pendingCount} Pending Sale${pendingCount === 1 ? '' : 's'}</div>
+            <div style="color:var(--muted-foreground); font-size:11px;">Tap to review in Sales Log</div>
+          </div>
+        `);
+      }
+
+      accounts.forEach(acc => {
+        const total = parseInt(acc.totalProfiles) || 5;
+        const sold = getAccountSalesList(acc).reduce((sum, s) => sum + (parseInt(s.quantity) || 1), 0);
+        const left = Math.max(0, total - sold);
+        if (left === 0 || acc.status === 'sold') {
+          items.push(`
+            <div class="notif-item" style="background:rgba(239, 68, 68, 0.08); cursor:pointer;" onclick="switchView('accounts'); document.getElementById('notifPopover').classList.remove('open');">
+              <div style="font-weight:600; color:var(--destructive);">🔴 Sold Out: ${acc.product || 'Account'}</div>
+              <div style="color:var(--muted-foreground); font-size:11px;">${acc.id} • 0/${total} slots left</div>
+            </div>
+          `);
+        } else if (left === 1) {
+          items.push(`
+            <div class="notif-item" style="cursor:pointer;" onclick="switchView('accounts'); document.getElementById('notifPopover').classList.remove('open');">
+              <div style="font-weight:600; color:var(--warning);">⚠️ Low Stock: ${acc.product || 'Account'}</div>
+              <div style="color:var(--muted-foreground); font-size:11px;">${acc.id} • 1/${total} slot left</div>
+            </div>
+          `);
+        }
+      });
+
+      sales.slice(0, 6).forEach(s => {
+        items.push(`
+          <div class="notif-item">
+            <div style="font-weight:600; color:var(--foreground);">${s.productName || 'Sale'} (${formatCurrency(s.totalPrice)})</div>
+            <div style="color:var(--muted-foreground); font-size:11px;">Added by ${s.userName || 'Admin'} • ${formatFriendlyDate(getSalePHTDate(s), true) || s.date || ''}</div>
+          </div>
+        `);
+      });
+
+      if (items.length === 0) {
         notifBadge.style.display = 'none';
         notifList.innerHTML = '<div class="empty-box" style="padding:24px;"><p>No recent notifications</p></div>';
         return;
       }
-      notifBadge.textContent = Math.min(recent.length, 9);
+      notifBadge.textContent = Math.min(items.length, 9);
       notifBadge.style.display = 'inline-flex';
-      notifList.innerHTML = recent.map(s => `
-        <div class="notif-item">
-          <div style="font-weight:600; color:var(--foreground);">${s.productName || 'Sale'} (${formatCurrency(s.totalPrice)})</div>
-          <div style="color:var(--muted-foreground); font-size:11px;">Added by ${s.userName || 'Admin'} • ${s.date || ''}</div>
-        </div>
-      `).join('');
+      notifList.innerHTML = items.join('');
     }
 
     // =================== PHILIPPINES TIME (PHT, UTC+8) & WEEK ENGINE ===================
@@ -3388,6 +3603,18 @@
       const sp = document.getElementById('salesPeriodFilter')?.value;
       const salesWeekSel = document.getElementById('salesWeekSelect');
       if (salesWeekSel) salesWeekSel.style.display = (sp === 'week') ? 'inline-block' : 'none';
+      const customBar = document.getElementById('salesCustomRangeBar');
+      if (customBar) {
+        customBar.classList.toggle('show', sp === 'custom');
+        if (sp === 'custom') {
+          if (!document.getElementById('salesCustomStartInput')?.value) {
+            setCalendarDate('salesCustomStartInput', getWeekRangePHT(0).startStr);
+          }
+          if (!document.getElementById('salesCustomEndInput')?.value) {
+            setCalendarDate('salesCustomEndInput', getPHTDateString(new Date()));
+          }
+        }
+      }
 
       const pp = document.getElementById('payoutPeriodSelect')?.value;
       const salaryWeekSel = document.getElementById('salaryWeekSelect');
@@ -3415,14 +3642,30 @@
 
       if (activePeriod === 'today') {
         filtered = filtered.filter(s => getSalePHTDate(s) === todayPhtStr);
+      } else if (activePeriod === 'yesterday') {
+        const yestStr = addDaysToDateStr(todayPhtStr, -1);
+        filtered = filtered.filter(s => getSalePHTDate(s) === yestStr);
       } else if (activePeriod === 'week') {
         const weekRange = getSelectedWeekRange();
         filtered = filtered.filter(s => isSaleInWeek(s, weekRange));
+      } else if (activePeriod === 'last_week') {
+        const lastWeekRange = getWeekRangePHT(-1);
+        filtered = filtered.filter(s => isSaleInWeek(s, lastWeekRange));
       } else if (activePeriod === 'month') {
         const currentYearMonth = todayPhtStr.substring(0, 7);
         filtered = filtered.filter(s => {
           const sDate = getSalePHTDate(s);
           return sDate && sDate.startsWith(currentYearMonth);
+        });
+      } else if (activePeriod === 'custom') {
+        const startStr = document.getElementById('salesCustomStartInput')?.value || '';
+        const endStr = document.getElementById('salesCustomEndInput')?.value || '';
+        filtered = filtered.filter(s => {
+          const sDate = getSalePHTDate(s);
+          if (!sDate) return false;
+          if (startStr && sDate < startStr) return false;
+          if (endStr && sDate > endStr) return false;
+          return true;
         });
       }
 
@@ -3516,6 +3759,27 @@
 
       const myRate = !isOwner() ? getCommissionRateForProfit(officialSales, currentSession?.id) : 100;
 
+      // Account & Slot Stock Metrics
+      let totalSlots = 0, soldSlots = 0, soldOutAccounts = 0;
+      accounts.forEach(acc => {
+        const total = parseInt(acc.totalProfiles) || 5;
+        const used = getAccountSalesList(acc).reduce((sum, s) => sum + (parseInt(s.quantity) || 1), 0);
+        const left = Math.max(0, total - used);
+        totalSlots += total;
+        soldSlots += Math.min(used, total);
+        if (left === 0 || acc.status === 'sold') soldOutAccounts += 1;
+      });
+      const availableSlots = Math.max(0, totalSlots - soldSlots);
+      const stockUsagePct = totalSlots > 0 ? Math.round((soldSlots / totalSlots) * 100) : 0;
+
+      // Update Pending badge in Sidebar
+      const navPendingBadge = document.getElementById('navPendingBadge');
+      if (navPendingBadge) {
+        const allPending = allUserScoped.filter(s => !s.sold).length;
+        navPendingBadge.textContent = allPending;
+        navPendingBadge.style.display = allPending > 0 ? 'inline-flex' : 'none';
+      }
+
       const cards = isOwner()
         ? [
             { label: 'Official Sales', value: formatCurrency(officialSales), sub: `${officialCount} verified`, icon: ICONS.check },
@@ -3529,7 +3793,7 @@
             { label: 'Today (PHT)', value: formatCurrency(todayAmount), sub: `${todayCount} sales`, icon: ICONS.calendar },
             { label: 'This Week (PHT)', value: formatCurrency(weekAmount), sub: `${weekCount} sales`, icon: ICONS.calendar },
             { label: 'Best Seller', value: bestSeller, sub: maxItemQty ? `${maxItemQty} sold` : '', icon: ICONS.award },
-            { label: 'Active Accounts', value: String(accounts.length), sub: 'Account tracker', icon: ICONS.box }
+            { label: 'Stock Usage', value: `${stockUsagePct}%`, sub: `${availableSlots} slots available`, icon: ICONS.box }
           ]
         : [
             { label: 'My Sales', value: formatCurrency(submittedSales), sub: `${filtered.length} entries`, icon: ICONS.cart },
@@ -3537,11 +3801,12 @@
             { label: 'Net Profit', value: formatCurrency(totalProfit), sub: 'Sales – Capital', icon: ICONS.trend },
             { label: 'My Salary', value: formatCurrency(totalSalary), sub: `${myRate}% of ${formatCurrency(totalProfit)} profit`, icon: ICONS.dollar },
             { label: 'Qty Sold', value: String(totalQty), sub: `${filtered.length} orders`, icon: ICONS.chart },
-            { label: 'Pending', value: String(pendingCount), sub: '0 rejected', icon: ICONS.clock },
+            { label: 'Pending', value: String(pendingCount), sub: 'Awaiting verify', icon: ICONS.clock },
             { label: 'Avg Sale Value', value: formatCurrency(avgSaleValue), sub: 'Per order', icon: ICONS.target },
             { label: 'Today (PHT)', value: formatCurrency(todayAmount), sub: `${todayCount} sales`, icon: ICONS.calendar },
             { label: 'This Week (PHT)', value: formatCurrency(weekAmount), sub: `${weekCount} sales`, icon: ICONS.calendar },
-            { label: 'Best Seller', value: bestSeller, sub: maxItemQty ? `${maxItemQty} sold` : '', icon: ICONS.award }
+            { label: 'Best Seller', value: bestSeller, sub: maxItemQty ? `${maxItemQty} sold` : '', icon: ICONS.award },
+            { label: 'Stock Usage', value: `${stockUsagePct}%`, sub: `${availableSlots} slots available`, icon: ICONS.box }
           ];
 
       const grid = document.getElementById('dashboardStatsGrid');
@@ -3553,6 +3818,57 @@
           ${c.sub ? `<p class="stat-sub">${c.sub}</p>` : ''}
         </div>
       `).join('');
+
+      const invStrip = document.getElementById('dashboardInventoryStrip');
+      if (invStrip) {
+        invStrip.innerHTML = `
+          <div class="inv-mini-card" onclick="switchView('accounts')" title="Open Account Tracker">
+            <span class="inv-mini-icon" style="background:var(--primary-soft); color:var(--primary);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+            </span>
+            <div>
+              <div class="inv-mini-label">Accounts</div>
+              <div class="inv-mini-val">${accounts.length}</div>
+            </div>
+          </div>
+          <div class="inv-mini-card" onclick="switchView('accounts')">
+            <span class="inv-mini-icon" style="background:rgba(158, 42, 59, 0.14); color:var(--chart-3);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+            </span>
+            <div>
+              <div class="inv-mini-label">Total Slots</div>
+              <div class="inv-mini-val">${totalSlots}</div>
+            </div>
+          </div>
+          <div class="inv-mini-card" onclick="switchView('accounts')">
+            <span class="inv-mini-icon" style="background:rgba(34, 197, 94, 0.14); color:var(--success);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </span>
+            <div>
+              <div class="inv-mini-label">Available Slots</div>
+              <div class="inv-mini-val" style="color:var(--success);">${availableSlots}</div>
+            </div>
+          </div>
+          <div class="inv-mini-card" onclick="switchView('accounts')">
+            <span class="inv-mini-icon" style="background:rgba(245, 158, 11, 0.14); color:var(--warning);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            </span>
+            <div>
+              <div class="inv-mini-label">Slots Used</div>
+              <div class="inv-mini-val">${soldSlots}</div>
+            </div>
+          </div>
+          <div class="inv-mini-card" onclick="switchView('accounts')">
+            <span class="inv-mini-icon" style="background:rgba(239, 68, 68, 0.14); color:var(--destructive);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/></svg>
+            </span>
+            <div>
+              <div class="inv-mini-label">Sold Out</div>
+              <div class="inv-mini-val" style="color:${soldOutAccounts > 0 ? 'var(--destructive)' : 'var(--foreground)'};">${soldOutAccounts}</div>
+            </div>
+          </div>
+        `;
+      }
 
       // Also update Salary view summary cards
       const salaryGrid = document.getElementById('salaryStatsGrid');
@@ -3600,7 +3916,7 @@
       }
       tbody.innerHTML = recentList.map(s => `
         <tr>
-          <td>${s.date || ''}</td>
+          <td title="${s.date || ''}">${formatFriendlyDate(getSalePHTDate(s), true) || s.date || ''}</td>
           ${isOwner() ? `<td>${s.userName || ''}</td>` : ''}
           <td style="font-weight:500;">${s.productName || ''}</td>
           <td>${s.quantity}</td>
@@ -3681,6 +3997,7 @@
 
     let salesChart = null;
     let revenueChart = null;
+    let itemSalesChart = null;
     function updateCharts() {
       const filtered = getFilteredSales();
       const isDark = document.documentElement.classList.contains('dark');
@@ -3720,11 +4037,12 @@
         if (salesChart) salesChart.destroy();
         const byDate = {};
         filtered.slice().reverse().forEach(s => {
-          const d = s.date || 'N/A';
+          const d = getSalePHTDate(s) || s.date || 'N/A';
           byDate[d] = (byDate[d] || 0) + (Number(s.totalPrice) || 0);
         });
-        const labels = Object.keys(byDate).sort().slice(-7);
-        const values = labels.map(l => byDate[l]);
+        const rawLabels = Object.keys(byDate).sort().slice(-7);
+        const labels = rawLabels.map(d => /^\d{4}-\d{2}-\d{2}$/.test(d) ? formatFriendlyDate(d) : d);
+        const values = rawLabels.map(l => byDate[l]);
 
         salesChart = new Chart(salesCanvas.getContext('2d'), {
           type: 'line',
@@ -3746,6 +4064,43 @@
             scales: {
               x: { ticks: { color: textColor, font: { size: 10 } }, grid: { color: gridColor } },
               y: { ticks: { color: textColor, font: { size: 10 } }, grid: { color: gridColor } }
+            }
+          }
+        });
+      }
+
+      // Sales by Item Doughnut Chart
+      const itemCanvas = document.getElementById('itemSalesChart');
+      if (itemCanvas) {
+        if (itemSalesChart) itemSalesChart.destroy();
+        const byItem = {};
+        filtered.forEach(s => {
+          const name = s.productName || 'Other';
+          byItem[name] = (byItem[name] || 0) + (Number(s.totalPrice) || 0);
+        });
+        const sortedItems = Object.entries(byItem).sort((a, b) => b[1] - a[1]).slice(0, 6);
+        const itemLabels = sortedItems.length ? sortedItems.map(x => x[0]) : ['No Data'];
+        const itemVals = sortedItems.length ? sortedItems.map(x => x[1]) : [1];
+        const palette = sortedItems.length
+          ? ['#e11d48', '#9e2a3b', '#f43f5e', '#fbbf24', '#34d399', '#a855f7']
+          : ['rgba(158, 135, 142, 0.2)'];
+
+        itemSalesChart = new Chart(itemCanvas.getContext('2d'), {
+          type: 'doughnut',
+          data: {
+            labels: itemLabels,
+            datasets: [{
+              data: itemVals,
+              backgroundColor: palette,
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+              legend: { position: 'bottom', labels: { color: textColor, font: { family: 'Poppins', size: 11 } } }
             }
           }
         });
@@ -3881,7 +4236,11 @@
         filtered = filtered.filter(s => !s.sold);
       }
 
-      const weekLabel = (dateFilter === 'week') ? ` • ${getSelectedWeekRange().friendlyRange} (PHT)` : '';
+      const weekLabel = (dateFilter === 'week')
+        ? ` • ${getSelectedWeekRange().friendlyRange} (PHT)`
+        : (dateFilter === 'last_week')
+          ? ` • ${getWeekRangePHT(-1).friendlyRange} (PHT)`
+          : '';
       document.getElementById('salesCountSubtitle').textContent = `${filtered.length} record${filtered.length === 1 ? '' : 's'}${weekLabel}`;
 
       if (filtered.length === 0) {
@@ -3896,9 +4255,24 @@
       tbody.innerHTML = filtered.map(sale => {
         const commTotal = (getEffectiveSaleUnitCommission(sale, filtered) * (parseInt(sale.quantity) || 1)) + (Number(sale.tip) || 0);
         const hasTip = Number(sale.tip) > 0;
+        const saleEmailLow = (sale.accountEmail || '').trim().toLowerCase();
+        const matchedAcc = accounts.find(a => (a.id || '').trim().toLowerCase() === (sale.accountId || '').trim().toLowerCase() || (saleEmailLow && (a.id || '').trim().toLowerCase() === saleEmailLow));
+        let stockBadgeHtml = '<span class="badge badge-secondary">Direct</span>';
+        if (matchedAcc) {
+          const total = parseInt(matchedAcc.totalProfiles) || 5;
+          const used = getAccountSalesList(matchedAcc).reduce((sum, s) => sum + (parseInt(s.quantity) || 1), 0);
+          const left = Math.max(0, total - used);
+          const isOut = left === 0 || matchedAcc.status === 'sold';
+          const safeId = (matchedAcc.id || '').replace(/'/g, "\\'");
+          stockBadgeHtml = `
+            <button type="button" class="badge ${isOut ? 'badge-stock-out' : 'badge-stock-ok'}" onclick="openAccountQuickModal('${safeId}')" title="View account slots">
+              ${isOut ? 'Sold Out' : `${left}/${total} left`}
+            </button>
+          `;
+        }
         return `
           <tr>
-            <td>${sale.date || '-'}</td>
+            <td title="${sale.date || ''}">${formatFriendlyDate(getSalePHTDate(sale), true) || sale.date || '-'}</td>
             ${isOwner() ? `<td>${sale.userName || '-'}</td>` : ''}
             <td style="font-weight:500;">
               ${sale.productName || '-'}
@@ -3906,6 +4280,7 @@
             </td>
             <td>${sale.buyerUsername || '-'}</td>
             <td>${sale.accountEmail || '-'}</td>
+            <td>${stockBadgeHtml}</td>
             <td><span class="badge badge-secondary">${sale.accountType || 'Solo'} • ${sale.warranty || 'FW'}</span></td>
             <td>${sale.quantity}</td>
             <td>${formatCurrency(sale.price)}</td>
@@ -3939,6 +4314,58 @@
           </tr>
         `;
       }).join('');
+    }
+
+    function openAccountQuickModal(accountId) {
+      const acc = accounts.find(a => (a.id || '').toLowerCase() === (accountId || '').toLowerCase());
+      if (!acc) return;
+      const total = parseInt(acc.totalProfiles) || 5;
+      const accSales = getAccountSalesList(acc);
+      const used = accSales.reduce((sum, s) => sum + (parseInt(s.quantity) || 1), 0);
+      const left = Math.max(0, total - used);
+
+      document.getElementById('accountQuickTitle').textContent = `${acc.product || 'Account'} • Stock`;
+      const buyersHtml = accSales.length
+        ? accSales.slice(0, 6).map(s => `
+            <div style="display:flex; justify-content:space-between; font-size:12px; padding:6px 8px; background:var(--muted); border-radius:8px;">
+              <span>${s.buyerUsername || '-'} (${s.quantity || 1}x)</span>
+              <span style="color:var(--muted-foreground);">${formatFriendlyDate(getSalePHTDate(s), true)}</span>
+            </div>
+          `).join('')
+        : '<div style="font-size:12px; color:var(--muted-foreground);">No buyers linked yet.</div>';
+
+      document.getElementById('accountQuickBody').innerHTML = `
+        <div style="padding:12px; background:var(--muted); border-radius:12px; border:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div style="min-width:0;">
+            <div style="font-size:11px; color:var(--muted-foreground);">Account Email / ID</div>
+            <div style="font-weight:600; font-size:13px; overflow:hidden; text-overflow:ellipsis;">${acc.id}</div>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline" onclick="navigator.clipboard?.writeText('${(acc.id || '').replace(/'/g, "\\'")}'); showToast('Copied email!');">Copy</button>
+        </div>
+        <div class="summary-strip" style="margin:0;">
+          <div>
+            <div class="metric-mini-label">Total Slots</div>
+            <div class="metric-mini-val">${total}</div>
+          </div>
+          <div>
+            <div class="metric-mini-label">Used</div>
+            <div class="metric-mini-val" style="color:var(--primary);">${used}</div>
+          </div>
+          <div>
+            <div class="metric-mini-label">Available</div>
+            <div class="metric-mini-val" style="color:${left > 0 ? 'var(--success)' : 'var(--destructive)'};">${left}</div>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <div style="font-size:11px; font-weight:600; color:var(--muted-foreground); text-transform:uppercase;">Assigned Buyers</div>
+          ${buyersHtml}
+        </div>
+      `;
+      document.getElementById('accountQuickModal').classList.add('show');
+    }
+
+    function closeAccountQuickModal() {
+      document.getElementById('accountQuickModal').classList.remove('show');
     }
 
     function toggleSaleStatus(saleId) {
@@ -3996,6 +4423,10 @@
       if (inputId === 'saleDateInput') {
         const pSel = document.getElementById('productSelect');
         if (pSel && pSel.value) displayProductDetails(pSel.value);
+      } else if (inputId === 'salesCustomStartInput' || inputId === 'salesCustomEndInput') {
+        if (document.getElementById('salesPeriodFilter')?.value === 'custom') {
+          renderSalesTable();
+        }
       }
     }
 
