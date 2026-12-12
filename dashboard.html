@@ -1102,6 +1102,238 @@
       color: var(--foreground);
       box-shadow: 0 1px 3px rgba(0,0,0,0.15);
     }
+
+    /* Sale Modal Title & Calendar Date Picker */
+    .sale-modal-title-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .sale-modal-title-icon {
+      width: 20px;
+      height: 20px;
+      color: var(--chart-3);
+      flex-shrink: 0;
+    }
+
+    .form-grid.two-col-always {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .date-picker-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .date-picker-trigger {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--input);
+      background-color: var(--card);
+      color: var(--foreground);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .date-picker-trigger:hover,
+    .date-picker-trigger.open {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-soft);
+    }
+
+    .date-picker-trigger svg {
+      width: 15px;
+      height: 15px;
+      color: var(--muted-foreground);
+      flex-shrink: 0;
+    }
+
+    .date-picker-hint {
+      font-size: 11px;
+      color: var(--muted-foreground);
+      margin-top: 2px;
+    }
+
+    .date-picker-hint.past-week {
+      color: var(--warning);
+      font-weight: 500;
+    }
+
+    .calendar-popover {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      width: 280px;
+      max-width: calc(100vw - 44px);
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5);
+      padding: 12px;
+      z-index: 80;
+      display: none;
+    }
+
+    .calendar-popover.open {
+      display: block;
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .cal-month-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--foreground);
+    }
+
+    .cal-nav-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--foreground);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 13px;
+      transition: background-color 0.15s ease;
+    }
+
+    .cal-nav-btn:hover {
+      background-color: var(--muted);
+    }
+
+    .cal-weekdays,
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+      text-align: center;
+    }
+
+    .cal-weekdays {
+      margin-bottom: 6px;
+    }
+
+    .cal-weekdays span {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted-foreground);
+      padding: 2px 0;
+    }
+
+    .cal-day {
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--foreground);
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s ease;
+    }
+
+    .cal-day.in-current-week {
+      background-color: var(--primary-soft);
+    }
+
+    .cal-day:hover:not(.is-disabled):not(.is-selected) {
+      background-color: var(--muted);
+      border-color: var(--border);
+    }
+
+    .cal-day.is-today:not(.is-selected) {
+      border-color: var(--primary);
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .cal-day.is-selected {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      font-weight: 600;
+    }
+
+    .cal-day.is-outside {
+      color: var(--muted-foreground);
+      opacity: 0.45;
+    }
+
+    .cal-day.is-disabled {
+      opacity: 0.28;
+      cursor: not-allowed;
+    }
+
+    .cal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .cal-quick-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .cal-quick-btn {
+      border: 1px solid var(--border);
+      background: var(--muted);
+      color: var(--foreground);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .cal-quick-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .cal-week-legend {
+      font-size: 10px;
+      color: var(--muted-foreground);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .cal-week-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 3px;
+      background-color: var(--primary-soft);
+      border: 1px solid var(--primary);
+      display: inline-block;
+    }
   </style>
 </head>
 <body>
@@ -1652,10 +1884,32 @@
   <div id="saleModal" class="modal">
     <div class="modal-dialog">
       <div class="modal-header">
-        <h3 class="modal-title" id="saleModalTitle">Add Sale</h3>
+        <h3 class="modal-title sale-modal-title-wrap" id="saleModalTitle">
+          <svg class="sale-modal-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
+          <span id="saleModalTitleText">Add Sale</span>
+        </h3>
         <button type="button" class="modal-close-btn" onclick="closeSaleModal()">✕</button>
       </div>
       <form id="addSaleForm" class="form-grid">
+        <div class="form-grid two-col-always">
+          <div class="form-field">
+            <label>Date</label>
+            <div class="date-picker-wrap" data-date-picker="saleDateInput">
+              <input type="hidden" id="saleDateInput">
+              <button type="button" class="date-picker-trigger" id="saleDateInputTrigger" onclick="toggleCalendarPopover('saleDateInput')" aria-label="Select sale date">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+                <span id="saleDateInputDisplay">Dec 12, 2026</span>
+              </button>
+              <div class="calendar-popover" id="saleDateInputPopover"></div>
+            </div>
+            <div id="saleDateInputHint" class="date-picker-hint" style="display:none;"></div>
+          </div>
+          <div class="form-field">
+            <label>Quantity</label>
+            <input type="number" id="productQuantity" class="input-control" value="1" min="1" required>
+          </div>
+        </div>
+
         <div class="form-field">
           <label>Product</label>
           <select id="productSelect" class="select-control" required>
@@ -1663,39 +1917,29 @@
           </select>
         </div>
 
-                <div class="form-grid two-col">
-          <div class="form-field">
-            <label>Quantity</label>
-            <input type="number" id="productQuantity" class="input-control" value="1" min="1" required>
-          </div>
+        <div class="form-grid two-col">
           <div class="form-field">
             <label>Unit Capital (₱)</label>
             <input type="number" id="saleBuyPriceInput" class="input-control" step="0.01" min="0" placeholder="0.00">
           </div>
-        </div>
-
-        <div class="form-grid two-col">
           <div class="form-field">
             <label>Unit Sale Price (₱)</label>
             <input type="number" id="productPriceInput" class="input-control" step="0.01" min="0" required>
           </div>
-          <div class="form-field">
-            <label>Buyer Tip (₱) <span style="font-size:11px; color:var(--muted-foreground); font-weight:normal;">(Optional)</span></label>
-            <input type="number" id="saleTipInput" class="input-control" step="0.01" min="0" placeholder="0.00">
-          </div>
         </div>
 
-        <!-- Owner-Only Sale Overrides (Custom Commission, Date, Assigned User) -->
+        <div class="form-field">
+          <label>Buyer Tip (₱) <span style="font-size:11px; color:var(--muted-foreground); font-weight:normal;">(Optional)</span></label>
+          <input type="number" id="saleTipInput" class="input-control" step="0.01" min="0" placeholder="0.00">
+        </div>
+
+        <!-- Owner-Only Sale Overrides (Custom Commission, Assigned User) -->
         <div id="ownerSaleOverrides" style="display:none; border:1px solid var(--border); background:var(--muted); border-radius:10px; padding:12px;" class="form-grid">
           <div style="font-size:11px; font-weight:600; color:var(--primary); text-transform:uppercase; letter-spacing:0.05em;">Owner Controls & Commission Override</div>
-          <div class="form-field">
-            <label>Unit Commission (leave blank = auto-calculate)</label>
-            <input type="number" id="saleCustomCommissionInput" class="input-control" step="0.01" min="0" placeholder="Auto-calculated">
-          </div>
           <div class="form-grid two-col">
             <div class="form-field">
-              <label>Sale Date</label>
-              <input type="date" id="saleDateInput" class="input-control">
+              <label>Unit Commission (leave blank = auto-calculate)</label>
+              <input type="number" id="saleCustomCommissionInput" class="input-control" step="0.01" min="0" placeholder="Auto-calculated">
             </div>
             <div class="form-field">
               <label>Assign Sale To</label>
@@ -1848,10 +2092,20 @@
         <h3 class="modal-title">Bulk Sale Entry (<span id="bulkRowCount">0 rows</span>)</h3>
         <button type="button" class="modal-close-btn" onclick="closeBulkSaleModal()">✕</button>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-        <button type="button" class="btn btn-sm btn-outline" onclick="addBulkRow()">+ Add Row</button>
-        <button type="button" class="btn btn-sm btn-outline" onclick="applyToAllAccountType()">Apply 1st Type to All</button>
-        <button type="button" class="btn btn-sm btn-outline" onclick="applyToAllWarranty()">Apply 1st Warranty to All</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:12px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-outline" onclick="addBulkRow()">+ Add Row</button>
+          <button type="button" class="btn btn-sm btn-outline" onclick="applyToAllAccountType()">Apply 1st Type to All</button>
+          <button type="button" class="btn btn-sm btn-outline" onclick="applyToAllWarranty()">Apply 1st Warranty to All</button>
+        </div>
+        <div class="date-picker-wrap" data-date-picker="bulkSaleDateInput" style="width:auto; min-width:170px;">
+          <input type="hidden" id="bulkSaleDateInput">
+          <button type="button" class="date-picker-trigger" id="bulkSaleDateInputTrigger" onclick="toggleCalendarPopover('bulkSaleDateInput')" style="height:30px; font-size:12px; padding:0 10px;" aria-label="Select bulk sale date">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+            <span id="bulkSaleDateInputDisplay">Dec 12, 2026</span>
+          </button>
+          <div class="calendar-popover" id="bulkSaleDateInputPopover" style="left:auto; right:0;"></div>
+        </div>
       </div>
       <div class="table-responsive">
         <table class="clean-table">
@@ -2933,6 +3187,9 @@
 
     function getSalePHTDate(sale) {
       if (!sale) return '';
+      if (sale.date && /^\d{4}-\d{2}-\d{2}$/.test(String(sale.date).trim())) {
+        return String(sale.date).trim();
+      }
       if (sale.timestamp && !isNaN(Number(sale.timestamp))) {
         const str = getPHTDateString(Number(sale.timestamp));
         if (str) return str;
@@ -3016,13 +3273,13 @@
 
     function isSaleInWeek(sale, weekRange) {
       if (!sale || !weekRange) return false;
-      if (sale.timestamp && !isNaN(Number(sale.timestamp))) {
-        const ts = Number(sale.timestamp);
-        if (ts >= weekRange.startMs && ts <= weekRange.endMs) return true;
-      }
       const saleDate = getSalePHTDate(sale);
       if (saleDate) {
         return saleDate >= weekRange.startStr && saleDate <= weekRange.endStr;
+      }
+      if (sale.timestamp && !isNaN(Number(sale.timestamp))) {
+        const ts = Number(sale.timestamp);
+        if (ts >= weekRange.startMs && ts <= weekRange.endMs) return true;
       }
       return false;
     }
@@ -3466,7 +3723,7 @@
           const d = s.date || 'N/A';
           byDate[d] = (byDate[d] || 0) + (Number(s.totalPrice) || 0);
         });
-        const labels = Object.keys(byDate).slice(-7);
+        const labels = Object.keys(byDate).sort().slice(-7);
         const values = labels.map(l => byDate[l]);
 
         salesChart = new Chart(salesCanvas.getContext('2d'), {
@@ -3696,9 +3953,169 @@
       });
     }
 
+    // =================== RECORDING CALENDAR PICKER ===================
+    const calendarViewState = {};
+
+    function addDaysToDateStr(dateStr, deltaDays) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + deltaDays, 12, 0, 0));
+      return dt.toISOString().split('T')[0];
+    }
+
+    function setCalendarDate(inputId, dateStr) {
+      const input = document.getElementById(inputId);
+      const display = document.getElementById(inputId + 'Display');
+      const hint = document.getElementById(inputId + 'Hint');
+      const todayStr = getPHTDateString(new Date());
+      let normalized = (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) ? dateStr : todayStr;
+      if (!isOwner() && normalized > todayStr) {
+        normalized = todayStr;
+      }
+      if (input) input.value = normalized;
+      if (display) display.textContent = formatFriendlyDate(normalized, true);
+
+      const [y, m] = normalized.split('-').map(Number);
+      calendarViewState[inputId] = { year: y, month: m - 1 };
+
+      if (hint) {
+        const currentWeek = getWeekRangePHT(0);
+        if (normalized < currentWeek.startStr || normalized > currentWeek.endStr) {
+          const chosenWeek = getWeekRangeForDate(normalized);
+          hint.textContent = `Past/other week (${chosenWeek.friendlyRange})`;
+          hint.className = 'date-picker-hint past-week';
+          hint.style.display = 'block';
+        } else if (normalized !== todayStr) {
+          hint.textContent = 'Within current week';
+          hint.className = 'date-picker-hint';
+          hint.style.display = 'block';
+        } else {
+          hint.style.display = 'none';
+        }
+      }
+
+      if (inputId === 'saleDateInput') {
+        const pSel = document.getElementById('productSelect');
+        if (pSel && pSel.value) displayProductDetails(pSel.value);
+      }
+    }
+
+    function closeAllCalendarPopovers() {
+      document.querySelectorAll('.calendar-popover.open').forEach(p => p.classList.remove('open'));
+      document.querySelectorAll('.date-picker-trigger.open').forEach(t => t.classList.remove('open'));
+    }
+
+    function toggleCalendarPopover(inputId) {
+      const popover = document.getElementById(inputId + 'Popover');
+      const trigger = document.getElementById(inputId + 'Trigger');
+      if (!popover) return;
+      const wasOpen = popover.classList.contains('open');
+      closeAllCalendarPopovers();
+      if (!wasOpen) {
+        const curVal = document.getElementById(inputId)?.value || getPHTDateString(new Date());
+        const [y, m] = curVal.split('-').map(Number);
+        calendarViewState[inputId] = { year: y, month: m - 1 };
+        renderCalendarPopover(inputId);
+        popover.classList.add('open');
+        if (trigger) trigger.classList.add('open');
+      }
+    }
+
+    function shiftCalendarMonth(inputId, delta) {
+      const state = calendarViewState[inputId] || (() => {
+        const [y, m] = getPHTDateString(new Date()).split('-').map(Number);
+        return { year: y, month: m - 1 };
+      })();
+      let nextMonth = state.month + delta;
+      let nextYear = state.year;
+      if (nextMonth < 0) { nextMonth = 11; nextYear--; }
+      else if (nextMonth > 11) { nextMonth = 0; nextYear++; }
+      calendarViewState[inputId] = { year: nextYear, month: nextMonth };
+      renderCalendarPopover(inputId);
+    }
+
+    function selectCalendarDay(inputId, dateStr) {
+      setCalendarDate(inputId, dateStr);
+      closeAllCalendarPopovers();
+    }
+
+    function renderCalendarPopover(inputId) {
+      const popover = document.getElementById(inputId + 'Popover');
+      if (!popover) return;
+      const todayStr = getPHTDateString(new Date());
+      const yesterdayStr = addDaysToDateStr(todayStr, -1);
+      const selectedStr = document.getElementById(inputId)?.value || todayStr;
+      const currentWeek = getWeekRangePHT(0);
+      const ownerMode = isOwner();
+
+      const state = calendarViewState[inputId] || (() => {
+        const [y, m] = selectedStr.split('-').map(Number);
+        return { year: y, month: m - 1 };
+      })();
+      const year = state.year;
+      const month = state.month;
+      const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+      const firstDay = new Date(Date.UTC(year, month, 1, 12, 0, 0));
+      const startWeekday = firstDay.getUTCDay();
+      const daysInMonth = new Date(Date.UTC(year, month + 1, 0, 12, 0, 0)).getUTCDate();
+      const prevMonthDays = new Date(Date.UTC(year, month, 0, 12, 0, 0)).getUTCDate();
+
+      const cells = [];
+      for (let i = startWeekday - 1; i >= 0; i--) {
+        const dt = new Date(Date.UTC(year, month - 1, prevMonthDays - i, 12, 0, 0));
+        cells.push({ dateStr: dt.toISOString().split('T')[0], day: dt.getUTCDate(), outside: true });
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dt = new Date(Date.UTC(year, month, d, 12, 0, 0));
+        cells.push({ dateStr: dt.toISOString().split('T')[0], day: d, outside: false });
+      }
+      const trailing = (7 - (cells.length % 7)) % 7;
+      for (let d = 1; d <= trailing; d++) {
+        const dt = new Date(Date.UTC(year, month + 1, d, 12, 0, 0));
+        cells.push({ dateStr: dt.toISOString().split('T')[0], day: d, outside: true });
+      }
+
+      const dayButtons = cells.map(c => {
+        const isDisabled = !ownerMode && c.dateStr > todayStr;
+        const inWeek = c.dateStr >= currentWeek.startStr && c.dateStr <= currentWeek.endStr;
+        const isToday = c.dateStr === todayStr;
+        const isSelected = c.dateStr === selectedStr;
+        const cls = [
+          'cal-day',
+          c.outside ? 'is-outside' : '',
+          inWeek ? 'in-current-week' : '',
+          isToday ? 'is-today' : '',
+          isSelected ? 'is-selected' : '',
+          isDisabled ? 'is-disabled' : ''
+        ].filter(Boolean).join(' ');
+        const handler = isDisabled ? 'disabled' : `onclick="selectCalendarDay('${inputId}', '${c.dateStr}')"`;
+        return `<button type="button" class="${cls}" ${handler}>${c.day}</button>`;
+      }).join('');
+
+      popover.innerHTML = `
+        <div class="cal-header">
+          <button type="button" class="cal-nav-btn" onclick="shiftCalendarMonth('${inputId}', -1)" title="Previous Month">‹</button>
+          <span class="cal-month-label">${monthNames[month]} ${year}</span>
+          <button type="button" class="cal-nav-btn" onclick="shiftCalendarMonth('${inputId}', 1)" title="Next Month">›</button>
+        </div>
+        <div class="cal-weekdays">
+          <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+        </div>
+        <div class="cal-grid">${dayButtons}</div>
+        <div class="cal-footer">
+          <div class="cal-quick-btns">
+            <button type="button" class="cal-quick-btn" onclick="selectCalendarDay('${inputId}', '${yesterdayStr}')">Yesterday</button>
+            <button type="button" class="cal-quick-btn" onclick="selectCalendarDay('${inputId}', '${todayStr}')">Today</button>
+          </div>
+          <span class="cal-week-legend"><span class="cal-week-dot"></span>This week</span>
+        </div>
+      `;
+    }
+
     function openAddSaleModal() {
       editingSale = null;
-      document.getElementById('saleModalTitle').textContent = 'Add Sale';
+      const titleText = document.getElementById('saleModalTitleText');
+      if (titleText) titleText.textContent = 'Add Sale';
       document.getElementById('addSaleForm').reset();
       if (document.getElementById('saleBuyPriceInput')) document.getElementById('saleBuyPriceInput').value = '';
       if (document.getElementById('saleTipInput')) document.getElementById('saleTipInput').value = '';
@@ -3711,9 +4128,8 @@
         hint.textContent = '';
       }
       populateAccountEmailDatalist();
-      if (document.getElementById('saleDateInput')) {
-        document.getElementById('saleDateInput').value = getPHTDateString(new Date());
-      }
+      setCalendarDate('saleDateInput', getPHTDateString(new Date()));
+      closeAllCalendarPopovers();
       if (document.getElementById('saleCustomCommissionInput')) {
         document.getElementById('saleCustomCommissionInput').value = '';
       }
@@ -3727,6 +4143,7 @@
     }
 
     function closeSaleModal() {
+      closeAllCalendarPopovers();
       document.getElementById('saleModal').classList.remove('show');
     }
 
@@ -4069,9 +4486,12 @@
       const targetUserId = targetUser ? targetUser.id : currentSession.id;
       const targetUserRole = targetUser ? targetUser.role : currentSession.role;
 
-      const chosenDate = (isOwner() && document.getElementById('saleDateInput')?.value)
-        ? document.getElementById('saleDateInput').value
-        : (isEditing && editingSale.date ? editingSale.date : getPHTDateString(new Date()));
+      const todayPht = getPHTDateString(new Date());
+      let chosenDate = document.getElementById('saleDateInput')?.value
+        || (isEditing && editingSale.date ? editingSale.date : todayPht);
+      if (!isOwner() && chosenDate > todayPht) {
+        chosenDate = todayPht;
+      }
       const saleWeekRange = getWeekRangeForDate(chosenDate);
 
       const customCommInput = document.getElementById('saleCustomCommissionInput');
@@ -4143,7 +4563,8 @@
       const sale = sales.find(s => String(s.id) === String(id));
       if (!sale) return;
       editingSale = { ...sale };
-      document.getElementById('saleModalTitle').textContent = 'Edit Sale';
+      const titleText = document.getElementById('saleModalTitleText');
+      if (titleText) titleText.textContent = 'Edit Sale';
       document.getElementById('productSelect').value = sale.productId;
       document.getElementById('productQuantity').value = sale.quantity || 1;
       document.getElementById('productPriceInput').value = Number(sale.price || 0).toFixed(2);
@@ -4157,15 +4578,15 @@
       document.getElementById('accountEmailInput').value = sale.accountEmail || '';
       document.getElementById('productSoldStatus').value = sale.sold ? 'yes' : 'no';
 
+      setCalendarDate('saleDateInput', sale.date || getPHTDateString(sale.timestamp) || getPHTDateString(new Date()));
+      closeAllCalendarPopovers();
+
       if (isOwner()) {
         if (document.getElementById('saleCustomCommissionInput')) {
           document.getElementById('saleCustomCommissionInput').value =
             (sale.customCommission !== undefined && sale.customCommission !== null)
               ? Number(sale.customCommission).toFixed(2)
               : '';
-        }
-        if (document.getElementById('saleDateInput')) {
-          document.getElementById('saleDateInput').value = sale.date || getPHTDateString(sale.timestamp) || getPHTDateString(new Date());
         }
         if (document.getElementById('saleAssignedUserSelect')) {
           const matchUser = users.find(u => String(u.id) === String(sale.userId) || sanitizeUserKey(u.username) === sale.userKey);
@@ -4210,12 +4631,15 @@
     // =================== BULK SALES ===================
     let bulkSalesRows = [];
     function openBulkSaleModal() {
+      setCalendarDate('bulkSaleDateInput', getPHTDateString(new Date()));
+      closeAllCalendarPopovers();
       document.getElementById('bulkSaleModal').classList.add('show');
       if (bulkSalesRows.length === 0) {
         for (let i = 0; i < 3; i++) addBulkRow();
       }
     }
     function closeBulkSaleModal() {
+      closeAllCalendarPopovers();
       document.getElementById('bulkSaleModal').classList.remove('show');
     }
     function addBulkRow() {
@@ -4271,6 +4695,12 @@
     }
     async function submitBulkSales() {
       const userKey = sanitizeUserKey(currentSession.username);
+      const todayPht = getPHTDateString(new Date());
+      let bulkDate = document.getElementById('bulkSaleDateInput')?.value || todayPht;
+      if (!isOwner() && bulkDate > todayPht) {
+        bulkDate = todayPht;
+      }
+      const bulkWeekRange = getWeekRangeForDate(bulkDate);
       let saved = 0;
       for (const rowId of bulkSalesRows) {
         const row = document.getElementById(`bulk-row-${rowId}`);
@@ -4282,7 +4712,8 @@
         const price = parseFloat(row.querySelector('.bulk-sell').value) || 0;
         const qty = parseInt(row.querySelector('.bulk-qty').value) || 1;
         const tip = parseFloat(row.querySelector('.bulk-tip')?.value) || 0;
-        const comm = calculateUnitCommission(product, price, buyPrice, currentSession);
+        const existingUserSales = getUserWeeklyVerifiedSales(currentSession, bulkWeekRange);
+        const comm = calculateUnitCommission(product, price, buyPrice, currentSession, existingUserSales + (price * qty));
         const saleId = Date.now() + saved;
         const bulkBuyer = row.querySelector('.bulk-username').value.trim() || '-';
         const bulkEmail = row.querySelector('.bulk-email').value.trim() || '-';
@@ -4315,7 +4746,7 @@
           totalPrice: (price * qty) + tip,
           totalCommission: (comm * qty) + tip,
           sold: row.querySelector('.bulk-status').value === 'yes',
-          date: getPHTDateString(new Date()),
+          date: bulkDate,
           timestamp: Date.now()
         });
         saved++;
@@ -5578,14 +6009,28 @@
       window.location.href = 'index.html';
     });
 
+    // Close calendar popovers when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.date-picker-wrap')) {
+        closeAllCalendarPopovers();
+      }
+    });
+
     // Close modals when clicking backdrop or pressing Escape
     document.querySelectorAll('.modal').forEach(m => {
       m.addEventListener('click', (e) => {
-        if (e.target === m) m.classList.remove('show');
+        if (e.target === m) {
+          closeAllCalendarPopovers();
+          m.classList.remove('show');
+        }
       });
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        if (document.querySelector('.calendar-popover.open')) {
+          closeAllCalendarPopovers();
+          return;
+        }
         document.querySelectorAll('.modal.show').forEach(m => m.classList.remove('show'));
       }
     });
