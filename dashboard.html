@@ -1786,6 +1786,9 @@
                 <tbody id="salesTableBody"></tbody>
               </table>
             </div>
+            <div id="salesLoadMoreWrap" style="display:none; padding:12px; text-align:center; border-top:1px solid var(--border);">
+              <button type="button" class="btn btn-sm btn-outline" id="salesLoadMoreBtn" onclick="loadMoreSalesRows()">Show More Sales</button>
+            </div>
           </div>
         </section>
 
@@ -2810,7 +2813,7 @@
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement('canvas');
-          const maxDim = 960;
+          const maxDim = 720;
           let width = img.width;
           let height = img.height;
 
@@ -2828,7 +2831,7 @@
           canvas.height = height;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, width, height);
-          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.6);
 
           setAttachedReceipt(compressedDataUrl, file.name);
         };
@@ -2869,9 +2872,9 @@
       if (previewWrap) previewWrap.style.display = 'none';
     }
 
-    function openReceiptModal(saleId) {
+    async function openReceiptModal(saleId) {
       const sale = sales.find(s => String(s.id) === String(saleId));
-      if (!sale || !sale.receiptUrl) return;
+      if (!sale || (!sale.receiptUrl && !sale.hasReceipt)) return;
 
       const title = document.getElementById('receiptViewerTitle');
       const sub = document.getElementById('receiptViewerSubtitle');
@@ -2880,8 +2883,24 @@
 
       if (title) title.textContent = `Receipt: ${sale.productName || 'Sale'}`;
       if (sub) sub.textContent = `Buyer: ${sale.buyerUsername || '-'} • Amount: ${formatCurrency(sale.totalPrice)} • Sold by: ${sale.userName || '-'}`;
-      if (img) img.src = sale.receiptUrl;
-      if (link) link.href = sale.receiptUrl;
+
+      let receiptSrc = sale.receiptUrl || '';
+      if (!receiptSrc && sale.hasReceipt) {
+        if (img) img.src = '';
+        if (sub) sub.textContent += ' • Loading receipt...';
+        document.getElementById('receiptViewerModal').classList.add('show');
+        try {
+          const snap = await getRef('receipts/' + sale.id).once('value');
+          receiptSrc = snap.val() || '';
+          if (receiptSrc) sale.receiptUrl = receiptSrc;
+        } catch (err) {
+          console.warn('Receipt fetch error:', err);
+        }
+        if (sub) sub.textContent = `Buyer: ${sale.buyerUsername || '-'} • Amount: ${formatCurrency(sale.totalPrice)} • Sold by: ${sale.userName || '-'}`;
+      }
+
+      if (img) img.src = receiptSrc;
+      if (link) link.href = receiptSrc || '#';
 
       document.getElementById('receiptViewerModal').classList.add('show');
     }
@@ -3122,6 +3141,9 @@
 
         populateSoldByDropdown();
         loadAllSalesData();
+        if (Object.keys(salesByUserMap).length > 0) {
+          rebuildMergedSales();
+        }
       });
 
       // Products listener
@@ -3148,7 +3170,7 @@
         updateProductDropdown();
         renderProductList();
         if (sales.length > 0) {
-          sales = sales.map(normalizeSaleRecord);
+          sales = sales.map(normalizeSaleRecord).filter(Boolean);
           updateUI();
         }
       });
@@ -3184,7 +3206,7 @@
         renderSubscriptionProducts();
         updateProductDropdown();
         if (sales.length > 0) {
-          sales = sales.map(normalizeSaleRecord);
+          sales = sales.map(normalizeSaleRecord).filter(Boolean);
           updateUI();
         }
       });
@@ -3224,56 +3246,157 @@
       });
     }
 
+    let salesByUserMap = {};
+    let trackingSalesByUserMap = {};
+    let attachedSalesUsers = new Set();
+    let salesTableVisibleLimit = 200;
+    let shallowSalesLoaded = false;
+
+    function resolveSaleUserMatch(userKey, sale) {
+      const keyLow = String(userKey || '').replace(/^@/, '').toLowerCase();
+      return users.find(u => {
+        const uKeyLow = String(u.key || '').replace(/^@/, '').toLowerCase();
+        const uSanLow = sanitizeUserKey(u.username || '').replace(/^@/, '').toLowerCase();
+        const uNameLow = String(u.username || '').replace(/^@/, '').toLowerCase();
+        return (keyLow && (uKeyLow === keyLow || uSanLow === keyLow || uNameLow === keyLow))
+          || (sale && sale.userId && String(u.id) === String(sale.userId));
+      });
+    }
+
+    function parseUserSalesSnapshot(userKey, salesObj, stripReceipt = false) {
+      const list = [];
+      if (!salesObj || typeof salesObj !== 'object') return list;
+      Object.keys(salesObj).forEach(saleKey => {
+        const raw = salesObj[saleKey];
+        const sale = normalizeSaleRecord(raw);
+        if (!sale) return;
+        sale.id = saleKey;
+        sale.userKey = userKey;
+        if (stripReceipt) sale.receiptUrl = null;
+        const saleUser = resolveSaleUserMatch(userKey, sale);
+        if (saleUser) {
+          sale.userName = (saleUser.customName || saleUser.username).replace(/^@/, '');
+          sale.userId = saleUser.id;
+          sale.userRole = saleUser.role;
+        } else {
+          sale.userName = (sale.userName || userKey).replace(/^@/, '');
+          sale.userId = sale.userId || userKey;
+        }
+        list.push(sale);
+      });
+      return list;
+    }
+
+    let rebuildTimer = null;
+    function scheduleRebuildMergedSales() {
+      if (rebuildTimer) clearTimeout(rebuildTimer);
+      rebuildTimer = setTimeout(() => {
+        rebuildTimer = null;
+        rebuildMergedSales();
+      }, 60);
+    }
+
+    function rebuildMergedSales() {
+      const merged = [];
+      Object.entries(salesByUserMap).forEach(([uKey, list]) => {
+        if (!Array.isArray(list)) return;
+        list.forEach(s => {
+          const saleUser = resolveSaleUserMatch(uKey, s);
+          if (saleUser) {
+            s.userName = (saleUser.customName || saleUser.username).replace(/^@/, '');
+            s.userId = saleUser.id;
+            s.userRole = saleUser.role;
+          }
+          merged.push(s);
+        });
+      });
+      merged.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      sales = merged;
+      if (isOwner()) {
+        allSalesForTracking = sales;
+      }
+      populateWeekSelectors();
+      updatePeriodVisibility();
+      updateUI();
+      updateNotifications();
+    }
+
+    function attachOwnerUserSalesListener(uKey) {
+      if (!uKey || attachedSalesUsers.has(uKey)) return;
+      attachedSalesUsers.add(uKey);
+
+      // Stage 1: Load recent 150 records fast so heavy nodes (e.g., 100MB+ receipt history) appear right away
+      getRef('sales/' + uKey).orderByKey().limitToLast(150).once('value').then((snap) => {
+        if (!salesByUserMap[uKey] || salesByUserMap[uKey].length === 0) {
+          salesByUserMap[uKey] = parseUserSalesSnapshot(uKey, snap.val());
+          scheduleRebuildMergedSales();
+        }
+      }).catch(() => {});
+
+      // Stage 2: Stream full node per admin in background without blocking other admins
+      getRef('sales/' + uKey).on('value', (snap) => {
+        salesByUserMap[uKey] = parseUserSalesSnapshot(uKey, snap.val());
+        scheduleRebuildMergedSales();
+      });
+    }
+
+    async function discoverAndAttachOwnerSales() {
+      if (shallowSalesLoaded) {
+        users.forEach(u => attachOwnerUserSalesListener(u.key || sanitizeUserKey(u.username)));
+        return;
+      }
+      shallowSalesLoaded = true;
+      const keys = new Set();
+      users.forEach(u => {
+        const k = u.key || sanitizeUserKey(u.username);
+        if (k) keys.add(k);
+      });
+      try {
+        const res = await fetch(`${firebaseConfig.databaseURL}/${APP_NAME}/sales.json?shallow=true`);
+        if (res.ok) {
+          const shallow = await res.json();
+          if (shallow && typeof shallow === 'object') {
+            Object.keys(shallow).forEach(k => keys.add(k));
+          }
+        }
+      } catch (e) {
+        console.warn('Shallow sales key lookup failed, using known users:', e);
+      }
+      if (keys.size > 0) {
+        keys.forEach(k => attachOwnerUserSalesListener(k));
+      } else {
+        getRef('sales').on('value', (snapshot) => {
+          const salesData = snapshot.val() || {};
+          Object.keys(salesData).forEach(k => {
+            salesByUserMap[k] = parseUserSalesSnapshot(k, salesData[k]);
+          });
+          rebuildMergedSales();
+        });
+      }
+    }
+
     let salesListenerAttached = false;
     function loadAllSalesData() {
+      if (isOwner()) {
+        discoverAndAttachOwnerSales();
+        return;
+      }
       if (salesListenerAttached) return;
       salesListenerAttached = true;
 
-      if (isOwner()) {
-        getRef('sales').on('value', (snapshot) => {
-          const salesData = snapshot.val() || {};
-          sales = [];
-          Object.keys(salesData).forEach(userKey => {
-            const userSales = salesData[userKey];
-            if (userSales && typeof userSales === 'object') {
-              Object.keys(userSales).forEach(saleKey => {
-                const sale = normalizeSaleRecord(userSales[saleKey]);
-                sale.id = saleKey;
-                sale.userKey = userKey;
-                const saleUser = users.find(u => sanitizeUserKey(u.username) === userKey || String(u.id) === String(sale.userId));
-                if (saleUser) {
-                  sale.userName = (saleUser.customName || saleUser.username).replace(/^@/, '');
-                  sale.userId = saleUser.id;
-                  sale.userRole = saleUser.role;
-                } else {
-                  sale.userName = (sale.userName || userKey).replace(/^@/, '');
-                  sale.userId = sale.userId || userKey;
-                }
-                sales.push(sale);
-              });
-            }
-          });
-          sales.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-          allSalesForTracking = sales;
-          populateWeekSelectors();
-          updatePeriodVisibility();
-          updateUI();
-          updateNotifications();
-        });
-      } else {
-        const userKey = sanitizeUserKey(currentSession.username);
-        getRef('sales/' + userKey).on('value', (snapshot) => {
-          const salesData = snapshot.val() || {};
-          sales = [];
-          Object.keys(salesData).forEach(saleKey => {
-            const sale = normalizeSaleRecord(salesData[saleKey]);
-            sale.id = saleKey;
-            sale.userName = (currentSession.customName || currentSession.username).replace(/^@/, '');
-            sale.userId = currentSession.id;
-            sale.userRole = currentSession.role;
-            sale.userKey = userKey;
-            sales.push(sale);
-          });
+      const userKey = sanitizeUserKey(currentSession.username);
+      const mapAdminSale = (sale) => {
+        sale.userName = (currentSession.customName || currentSession.username).replace(/^@/, '');
+        sale.userId = currentSession.id;
+        sale.userRole = currentSession.role;
+        sale.userKey = userKey;
+        return sale;
+      };
+
+      // Stage 1: Fast load of this admin's recent 150 sales
+      getRef('sales/' + userKey).orderByKey().limitToLast(150).once('value').then((snap) => {
+        if (sales.length === 0) {
+          sales = parseUserSalesSnapshot(userKey, snap.val()).map(mapAdminSale);
           sales.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
           if (!allSalesForTracking || allSalesForTracking.length === 0) {
             allSalesForTracking = sales;
@@ -3282,34 +3405,54 @@
           updatePeriodVisibility();
           updateUI();
           updateNotifications();
-        });
+        }
+      }).catch(() => {});
 
-        // Also listen to all sales for inventory tracking across admins
+      // Stage 2: Full listener for this admin's own node
+      getRef('sales/' + userKey).on('value', (snapshot) => {
+        sales = parseUserSalesSnapshot(userKey, snapshot.val()).map(mapAdminSale);
+        sales.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        if (!allSalesForTracking || allSalesForTracking.length === 0) {
+          allSalesForTracking = sales;
+        }
+        populateWeekSelectors();
+        updatePeriodVisibility();
+        updateUI();
+        updateNotifications();
+      });
+
+      // Stage 3: Lightweight inventory tracking across admins (recent 120 per user, stripped of heavy receipt base64)
+      (async () => {
         try {
-          getRef('sales').on('value', (snapshot) => {
-            const salesData = snapshot.val() || {};
-            const trackingSales = [];
-            Object.keys(salesData).forEach(uKey => {
-              const uSales = salesData[uKey];
-              if (uSales && typeof uSales === 'object') {
-                Object.keys(uSales).forEach(sKey => {
-                  const s = normalizeSaleRecord(uSales[sKey]);
-                  s.id = sKey;
-                  s.userKey = uKey;
-                  trackingSales.push(s);
-                });
-              }
-            });
-            allSalesForTracking = trackingSales;
-            renderInventoryDashboard();
+          const keys = new Set([userKey]);
+          users.forEach(u => {
+            const k = u.key || sanitizeUserKey(u.username);
+            if (k) keys.add(k);
           });
+          const res = await fetch(`${firebaseConfig.databaseURL}/${APP_NAME}/sales.json?shallow=true`);
+          if (res.ok) {
+            const shallow = await res.json();
+            if (shallow && typeof shallow === 'object') {
+              Object.keys(shallow).forEach(k => keys.add(k));
+            }
+          }
+          await Promise.all(Array.from(keys).map(async (uKey) => {
+            try {
+              const snap = await getRef('sales/' + uKey).orderByKey().limitToLast(120).once('value');
+              trackingSalesByUserMap[uKey] = parseUserSalesSnapshot(uKey, snap.val(), true);
+            } catch (err) {}
+          }));
+          allSalesForTracking = Object.values(trackingSalesByUserMap).flat();
+          renderInventoryDashboard();
+          calculateStats();
         } catch (e) {
           console.warn('All sales inventory listener notice:', e);
         }
-      }
+      })();
     }
 
-    function normalizeSaleRecord(rawSale = {}) {
+    function normalizeSaleRecord(rawSale) {
+      if (!rawSale || typeof rawSale !== 'object') return null;
       const sale = { ...rawSale };
       sale.quantity = parseInt(sale.quantity) || 1;
       sale.price = Number(sale.price || sale.sellPrice) || 0;
@@ -3317,6 +3460,7 @@
       sale.totalPrice = Number(rawSale.totalPrice) || ((sale.price * sale.quantity) + sale.tip);
       sale.sold = sale.sold !== false;
       sale.receiptUrl = rawSale.receiptUrl || null;
+      sale.hasReceipt = !!rawSale.hasReceipt || !!rawSale.receiptUrl;
       
       const hasBuyPrice = sale.buyPrice !== undefined && sale.buyPrice !== null && sale.buyPrice !== '' && !isNaN(sale.buyPrice);
       let buyPrice = hasBuyPrice ? Number(sale.buyPrice) : NaN;
@@ -3413,8 +3557,10 @@
     }
 
     function formatFriendlyDate(dateStr, withYear = false) {
-      if (!dateStr) return '';
-      const [y, m, d] = dateStr.split('-').map(Number);
+      if (!dateStr || typeof dateStr !== 'string') return '';
+      const parts = dateStr.split('-').map(Number);
+      if (parts.length < 3 || parts.some(isNaN)) return dateStr;
+      const [y, m, d] = parts;
       const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
       const monthName = months[m - 1] || '';
       return withYear ? `${monthName} ${d}, ${y}` : `${monthName} ${d}`;
@@ -3632,12 +3778,26 @@
         if (!ignoreUserFilter) {
           const selectedUserId = document.getElementById('userFilter').value;
           if (selectedUserId && selectedUserId !== 'all') {
-            filtered = filtered.filter(s => String(s.userId) === String(selectedUserId));
+            const targetU = users.find(u => String(u.id) === String(selectedUserId));
+            const targetKeys = new Set(
+              targetU
+                ? [
+                    String(targetU.key || '').toLowerCase(),
+                    sanitizeUserKey(targetU.username || '').toLowerCase(),
+                    String(targetU.username || '').replace(/^@/, '').toLowerCase()
+                  ].filter(Boolean)
+                : []
+            );
+            filtered = filtered.filter(s => {
+              if (String(s.userId) === String(selectedUserId)) return true;
+              const sKey = String(s.userKey || '').replace(/^@/, '').toLowerCase();
+              return sKey && targetKeys.has(sKey);
+            });
           }
         }
       } else {
-        const myKey = sanitizeUserKey(currentSession.username);
-        filtered = filtered.filter(s => String(s.userId) === String(currentSession.id) || s.userKey === myKey);
+        const myKey = sanitizeUserKey(currentSession.username).toLowerCase();
+        filtered = filtered.filter(s => String(s.userId) === String(currentSession.id) || String(s.userKey || '').toLowerCase() === myKey);
       }
 
       if (activePeriod === 'today') {
@@ -3700,13 +3860,15 @@
       let pendingCount = 0;
       const itemCounts = {};
 
+      const filteredWeekCache = buildUserWeekSalesCache(filtered);
+
       filtered.forEach(s => {
         const qty = parseInt(s.quantity) || 1;
         const price = parseFloat(s.price) || 0;
         const buy = parseFloat(s.buyPrice) || 0;
         const tip = parseFloat(s.tip) || 0;
         const rev = (price * qty) + tip;
-        const unitComm = getEffectiveSaleUnitCommission(s, filtered);
+        const unitComm = getEffectiveSaleUnitCommission(s, filtered, filteredWeekCache);
         const comm = (unitComm * qty) + tip;
 
         submittedSales += rev;
@@ -3946,6 +4108,7 @@
         return;
       }
       const periodSales = getFilteredSales(true);
+      const periodCache = buildUserWeekSalesCache(periodSales);
       container.innerHTML = adminUsers.map(user => {
         const uKey = sanitizeUserKey(user.username);
         const userSales = periodSales.filter(s => (String(s.userId) === String(user.id) || s.userKey === uKey) && s.sold);
@@ -3957,7 +4120,7 @@
           acc.sales += (price * qty) + tip;
           acc.capital += buy * qty;
           acc.profit += ((price - buy) * qty) + tip;
-          acc.salary += (getEffectiveSaleUnitCommission(s, periodSales) * qty) + tip;
+          acc.salary += (getEffectiveSaleUnitCommission(s, periodSales, periodCache) * qty) + tip;
           acc.items += qty;
           return acc;
         }, { sales: 0, capital: 0, profit: 0, salary: 0, items: 0 });
@@ -4189,7 +4352,28 @@
       }, 0);
     }
 
-    function getEffectiveSaleUnitCommission(sale, contextSales = null) {
+    function buildUserWeekSalesCache(sourceList) {
+      const byUserWeek = {};
+      const byUserTotal = {};
+      (sourceList || []).forEach(s => {
+        if (!s || !s.sold) return;
+        const rev = ((parseFloat(s.price) || 0) * (parseInt(s.quantity) || 1)) + (parseFloat(s.tip) || 0);
+        const uKey = sanitizeUserKey(s.userKey || s.soldBy || '');
+        const uId = s.userId ? String(s.userId) : '';
+        const wId = getWeekRangeForDate(getSalePHTDate(s)).id;
+        if (uKey) {
+          byUserTotal['k:' + uKey] = (byUserTotal['k:' + uKey] || 0) + rev;
+          byUserWeek['k:' + uKey + '|' + wId] = (byUserWeek['k:' + uKey + '|' + wId] || 0) + rev;
+        }
+        if (uId) {
+          byUserTotal['i:' + uId] = (byUserTotal['i:' + uId] || 0) + rev;
+          byUserWeek['i:' + uId + '|' + wId] = (byUserWeek['i:' + uId + '|' + wId] || 0) + rev;
+        }
+      });
+      return { byUserWeek, byUserTotal };
+    }
+
+    function getEffectiveSaleUnitCommission(sale, contextSales = null, salesCache = null) {
       if (!sale) return 0;
       if (sale.customCommission !== undefined && sale.customCommission !== null && sale.customCommission !== '') {
         return Number(sale.customCommission) || 0;
@@ -4197,17 +4381,41 @@
       const u = users.find(x => String(x.id) === String(sale.userId) || sanitizeUserKey(x.username) === sale.userKey)
         || { id: sale.userId, username: sale.soldBy, userKey: sale.userKey, role: sale.userRole || 'admin', commissionMode: 'bracket' };
       const prod = findProductById(sale.productId);
+      const minSale = (Number(sale.price) || 0) * (parseInt(sale.quantity) || 1);
 
-      // Default to that sale's specific calendar week if context is not explicitly passed
-      let scopedSales = contextSales;
-      if (!scopedSales) {
-        const saleDate = getSalePHTDate(sale);
-        const saleWeek = getWeekRangeForDate(saleDate);
-        scopedSales = (sales || []).filter(s => isSaleInWeek(s, saleWeek));
+      let userSalesTotal = minSale;
+      if (salesCache) {
+        const uKey = sanitizeUserKey(u.username || u.userKey || '');
+        const uId = u.id ? String(u.id) : '';
+        if (contextSales) {
+          const cached = Math.max(
+            uId ? (salesCache.byUserTotal['i:' + uId] || 0) : 0,
+            uKey ? (salesCache.byUserTotal['k:' + uKey] || 0) : 0
+          );
+          userSalesTotal = Math.max(cached, minSale);
+        } else {
+          const wId = getWeekRangeForDate(getSalePHTDate(sale)).id;
+          const cached = Math.max(
+            uId ? (salesCache.byUserWeek['i:' + uId + '|' + wId] || 0) : 0,
+            uKey ? (salesCache.byUserWeek['k:' + uKey + '|' + wId] || 0) : 0
+          );
+          userSalesTotal = Math.max(cached, minSale);
+        }
+      } else {
+        let scopedSales = contextSales;
+        if (!scopedSales) {
+          const saleDate = getSalePHTDate(sale);
+          const saleWeek = getWeekRangeForDate(saleDate);
+          scopedSales = (sales || []).filter(s => isSaleInWeek(s, saleWeek));
+        }
+        userSalesTotal = Math.max(getUserTotalVerifiedSales(u, scopedSales), minSale);
       }
-
-      const userSalesTotal = Math.max(getUserTotalVerifiedSales(u, scopedSales), (Number(sale.price) || 0) * (parseInt(sale.quantity) || 1));
       return calculateUnitCommission(prod, sale.price, sale.buyPrice, u, userSalesTotal);
+    }
+
+    function loadMoreSalesRows() {
+      salesTableVisibleLimit += 200;
+      renderSalesTable();
     }
 
     // =================== SALES LOG TABLE & MODAL ===================
@@ -4243,17 +4451,31 @@
           : '';
       document.getElementById('salesCountSubtitle').textContent = `${filtered.length} record${filtered.length === 1 ? '' : 's'}${weekLabel}`;
 
+      const loadMoreWrap = document.getElementById('salesLoadMoreWrap');
+      const loadMoreBtn = document.getElementById('salesLoadMoreBtn');
       if (filtered.length === 0) {
         emptyBox.style.display = 'flex';
         tableWrap.style.display = 'none';
+        if (loadMoreWrap) loadMoreWrap.style.display = 'none';
         return;
       }
 
       emptyBox.style.display = 'none';
       tableWrap.style.display = 'block';
 
-      tbody.innerHTML = filtered.map(sale => {
-        const commTotal = (getEffectiveSaleUnitCommission(sale, filtered) * (parseInt(sale.quantity) || 1)) + (Number(sale.tip) || 0);
+      const salesCache = buildUserWeekSalesCache(filtered);
+      const visibleRows = filtered.slice(0, salesTableVisibleLimit);
+      if (loadMoreWrap && loadMoreBtn) {
+        if (filtered.length > visibleRows.length) {
+          loadMoreWrap.style.display = 'block';
+          loadMoreBtn.textContent = `Show More (${filtered.length - visibleRows.length} more)`;
+        } else {
+          loadMoreWrap.style.display = 'none';
+        }
+      }
+
+      tbody.innerHTML = visibleRows.map(sale => {
+        const commTotal = (getEffectiveSaleUnitCommission(sale, filtered, salesCache) * (parseInt(sale.quantity) || 1)) + (Number(sale.tip) || 0);
         const hasTip = Number(sale.tip) > 0;
         const saleEmailLow = (sale.accountEmail || '').trim().toLowerCase();
         const matchedAcc = accounts.find(a => (a.id || '').trim().toLowerCase() === (sale.accountId || '').trim().toLowerCase() || (saleEmailLow && (a.id || '').trim().toLowerCase() === saleEmailLow));
@@ -4292,7 +4514,7 @@
               ${hasTip ? `<div style="font-size:10px; color:var(--muted-foreground);">(incl. tip)</div>` : ''}
             </td>
             <td>
-              ${sale.receiptUrl ? `
+              ${(sale.receiptUrl || sale.hasReceipt) ? `
                 <button type="button" class="btn btn-sm btn-outline" onclick="openReceiptModal('${sale.id}')" style="display:inline-flex; align-items:center; gap:4px; padding:3px 8px; font-size:11px; white-space:nowrap; color:var(--primary); font-weight:600;" title="View payment receipt">
                   🧾 Receipt
                 </button>
@@ -4559,6 +4781,7 @@
         hint.textContent = '';
       }
       populateAccountEmailDatalist();
+      removeAttachedReceipt();
       setCalendarDate('saleDateInput', getPHTDateString(new Date()));
       closeAllCalendarPopovers();
       if (document.getElementById('saleCustomCommissionInput')) {
@@ -4944,6 +5167,8 @@
       }
       const profileNumber = document.getElementById('profileNumberSelect').value ? parseInt(document.getElementById('profileNumberSelect').value) : null;
 
+      const rawReceipt = document.getElementById('saleReceiptUrlInput')?.value.trim() || '';
+      const isInlineDataReceipt = rawReceipt.startsWith('data:image/');
       const newSale = {
         id: saleId,
         userId: targetUserId,
@@ -4972,13 +5197,19 @@
         sold: document.getElementById('productSoldStatus').value === 'yes',
         date: chosenDate,
         timestamp: isEditing && editingSale.timestamp ? editingSale.timestamp : timestamp,
-        receiptUrl: document.getElementById('saleReceiptUrlInput')?.value.trim() || null
+        hasReceipt: !!rawReceipt,
+        receiptUrl: isInlineDataReceipt ? null : (rawReceipt || null)
       };
 
       try {
         showSyncingIndicator();
         if (isEditing && editingSale.userKey && editingSale.userKey !== targetUserKey) {
           await getRef('sales/' + editingSale.userKey + '/' + saleId).remove();
+        }
+        if (isInlineDataReceipt) {
+          await getRef('receipts/' + saleId).set(rawReceipt);
+        } else if (isEditing && editingSale.hasReceipt && !rawReceipt) {
+          await getRef('receipts/' + saleId).remove().catch(() => {});
         }
         await getRef('sales/' + targetUserKey + '/' + saleId).set(newSale);
         closeSaleModal();
@@ -5039,6 +5270,14 @@
         document.getElementById('profileNumberSelect').value = sale.profileNumber;
       }
       checkAccountEmailStock();
+      removeAttachedReceipt();
+      if (sale.receiptUrl) {
+        setAttachedReceipt(sale.receiptUrl, 'Saved receipt');
+      } else if (sale.hasReceipt) {
+        getRef('receipts/' + sale.id).once('value').then(snap => {
+          if (snap.exists() && snap.val()) setAttachedReceipt(snap.val(), 'Saved receipt');
+        }).catch(() => {});
+      }
       const submitBtn = document.querySelector('#addSaleForm button[type="submit"]');
       if (submitBtn) submitBtn.textContent = 'Save Changes';
       const ownerBox = document.getElementById('ownerSaleOverrides'); if (ownerBox) ownerBox.style.display = isOwner() ? 'block' : 'none';
@@ -5053,6 +5292,7 @@
       showSyncingIndicator();
       getRef(`sales/${userKey}/${saleId}`).remove()
         .then(() => {
+          if (sale.hasReceipt) getRef('receipts/' + saleId).remove().catch(() => {});
           showToast('Sale deleted');
           autoCalculatePayouts();
         })
@@ -5952,10 +6192,11 @@
     function autoCalculatePayouts() {
       if (!isOwner()) return;
       const adminUsers = users.filter(u => (u.role || '').toLowerCase() === 'admin');
+      const allSalesCache = buildUserWeekSalesCache(sales);
       adminUsers.forEach(user => {
         const uKey = sanitizeUserKey(user.username);
         const userSales = (sales || []).filter(s => (String(s.userId) === String(user.id) || s.userKey === uKey) && s.sold);
-        const totalCommission = userSales.reduce((sum, s) => sum + (getEffectiveSaleUnitCommission(s) * (parseInt(s.quantity) || 1)) + (parseFloat(s.tip) || 0), 0);
+        const totalCommission = userSales.reduce((sum, s) => sum + (getEffectiveSaleUnitCommission(s, null, allSalesCache) * (parseInt(s.quantity) || 1)) + (parseFloat(s.tip) || 0), 0);
         const paidTotal = payouts
           .filter(p => String(p.userId) === String(user.id) && p.status === 'paid')
           .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
@@ -5996,6 +6237,7 @@
           return;
         }
 
+        const weekCache = buildUserWeekSalesCache(sales);
         container.innerHTML = targetAdmins.map(user => {
           const uKey = sanitizeUserKey(user.username);
           const userWeekSales = (sales || []).filter(s => (String(s.userId) === String(user.id) || s.userKey === uKey) && s.sold && isSaleInWeek(s, selectedWeek));
@@ -6007,7 +6249,7 @@
             acc.sales += (price * qty) + tip;
             acc.capital += buy * qty;
             acc.profit += ((price - buy) * qty) + tip;
-            acc.salary += (getEffectiveSaleUnitCommission(s, userWeekSales) * qty) + tip;
+            acc.salary += (getEffectiveSaleUnitCommission(s, userWeekSales, weekCache) * qty) + tip;
             acc.items += qty;
             return acc;
           }, { sales: 0, capital: 0, profit: 0, salary: 0, items: 0 });
@@ -6240,12 +6482,13 @@
         container.innerHTML = `<div class="empty-box" style="grid-column:1/-1;"><p>No profiles yet. Click "+ Add Profile" to create one.</p></div>`;
         return;
       }
+      const allSalesCache = buildUserWeekSalesCache(sales);
       container.innerHTML = users.map(user => {
         const uKey = sanitizeUserKey(user.username);
         const userSales = sales.filter(s => (String(s.userId) === String(user.id) || s.userKey === uKey) && s.sold);
         const totalSales = userSales.reduce((sum, s) => sum + (Number(s.totalPrice) || 0), 0);
         const totalProfit = userSales.reduce((sum, s) => sum + (((Number(s.price) || 0) - (Number(s.buyPrice) || 0)) * (parseInt(s.quantity) || 1)), 0);
-        const totalSalary = userSales.reduce((sum, s) => sum + (getEffectiveSaleUnitCommission(s, sales) * (parseInt(s.quantity) || 1)), 0);
+        const totalSalary = userSales.reduce((sum, s) => sum + (getEffectiveSaleUnitCommission(s, sales, allSalesCache) * (parseInt(s.quantity) || 1)), 0);
         const modeLabel = formatUserCommModeLabel(user);
         const displayName = (user.customName || user.username || 'User').replace(/^@/, '');
         const roleBadge = (user.role || 'admin').toLowerCase() === 'owner' ? 'Owner' : 'Admin';
@@ -6426,10 +6669,20 @@
       const pSel = document.getElementById('productSelect');
       if (pSel && pSel.value) displayProductDetails(pSel.value);
     });
-    document.getElementById('userFilter').addEventListener('change', updateUI);
-    document.getElementById('searchInput').addEventListener('input', renderSalesTable);
-    document.getElementById('salesStatusFilter').addEventListener('change', renderSalesTable);
+    document.getElementById('userFilter').addEventListener('change', () => {
+      salesTableVisibleLimit = 200;
+      updateUI();
+    });
+    document.getElementById('searchInput').addEventListener('input', () => {
+      salesTableVisibleLimit = 200;
+      renderSalesTable();
+    });
+    document.getElementById('salesStatusFilter').addEventListener('change', () => {
+      salesTableVisibleLimit = 200;
+      renderSalesTable();
+    });
     document.getElementById('salesPeriodFilter').addEventListener('change', () => {
+      salesTableVisibleLimit = 200;
       updatePeriodVisibility();
       renderSalesTable();
     });
