@@ -3,7 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#9e2a3b">
+  <link rel="manifest" href="manifest.json">
   <title>Ryde — Sales Tracker</title>
+  <script>
+    (function() {
+      try {
+        var t = localStorage.getItem('theme') || 'dark';
+        document.documentElement.classList.toggle('dark', t !== 'light');
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -710,6 +720,26 @@
       return hash.toString(36);
     }
 
+    async function hashPinSecure(password, userKey = '') {
+      const text = `${APP_NAME}:${String(userKey).toLowerCase()}:${password}`;
+      if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        return 'sha256:' + hex;
+      }
+      return hashPassword(password);
+    }
+
+    async function verifyPinInput(entered, userData, userKey) {
+      if (!userData) return false;
+      const stored = String(userData.password || '');
+      if (stored.startsWith('sha256:')) {
+        const candidate = await hashPinSecure(entered, userKey);
+        return candidate === stored;
+      }
+      return stored === hashPassword(entered) || stored === entered;
+    }
+
     // Connection Status
     const syncDot = document.getElementById('syncDot');
     const syncText = document.getElementById('syncText');
@@ -916,10 +946,16 @@
       try {
         const userSnap = await getRef(`users/${selectedProfile.key}`).once('value');
         const userData = userSnap.val() || selectedProfile;
-        const hashedEntered = hashPassword(entered);
+        const ok = await verifyPinInput(entered, userData, selectedProfile.key);
 
-        if (userData.password !== hashedEntered && userData.password !== entered) {
+        if (!ok) {
           throw new Error('Incorrect PIN or password');
+        }
+
+        // Transparently upgrade legacy weak hashes to salted SHA-256 on sign-in
+        if (!String(userData.password || '').startsWith('sha256:')) {
+          const upgraded = await hashPinSecure(entered, selectedProfile.key);
+          getRef(`users/${selectedProfile.key}`).update({ password: upgraded }).catch(() => {});
         }
 
         const session = {
@@ -994,12 +1030,12 @@
           throw new Error('Username already exists');
         }
 
+        const secureHash = await hashPinSecure(rawPin, userKey);
         await getRef(`users/${userKey}`).set({
           id: Date.now(),
           username,
           customName,
-          password: hashPassword(rawPin),
-          plainPassword: rawPin,
+          password: secureHash,
           role,
           avatar: rawAvatar,
           commissionMode: 'bracket',
@@ -1073,6 +1109,10 @@
           wrap.style.display = 'none';
         }
       });
+    }
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
     }
 </script>
 </body>

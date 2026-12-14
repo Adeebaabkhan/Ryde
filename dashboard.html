@@ -3,7 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#9e2a3b">
+  <link rel="manifest" href="manifest.json">
   <title>Ryde — Sales Tracker</title>
+  <script>
+    (function() {
+      try {
+        var t = localStorage.getItem('theme') || 'dark';
+        document.documentElement.classList.toggle('dark', t !== 'light');
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -1459,6 +1469,215 @@
       border: 1px solid var(--primary);
       display: inline-block;
     }
+
+    /* Product Category Filter Pills & Grouped Sections */
+    .cat-pills-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0 4px;
+      scrollbar-width: none;
+    }
+
+    .cat-pills-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      border: 1px solid var(--border);
+      background-color: var(--card);
+      color: var(--muted-foreground);
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.14s ease;
+    }
+
+    .cat-pill:hover {
+      border-color: var(--primary);
+      color: var(--foreground);
+    }
+
+    .cat-pill.active {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-foreground);
+      font-weight: 600;
+    }
+
+    .product-cat-group {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .product-cat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 2px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .product-cat-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--foreground);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Full-history sync notice */
+    .history-sync-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      background-color: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: var(--warning);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .history-sync-banner.show {
+      display: flex;
+    }
+
+    /* Mobile Sales Cards (<640px) */
+    .mobile-sales-list {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+    }
+
+    .mobile-sale-card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mobile-sale-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mobile-sale-meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      background-color: var(--muted);
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 11px;
+    }
+
+    .mobile-sale-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 639px) {
+      .desktop-table-wrap {
+        display: none !important;
+      }
+      .mobile-sales-list.has-items {
+        display: flex;
+      }
+    }
+
+    /* Quick Command Search Modal */
+    .quick-search-results {
+      max-height: 320px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .quick-search-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    .quick-search-item:hover {
+      border-color: var(--primary);
+      background: var(--muted);
+    }
+
+    /* Print / PDF Report Styles */
+    @media print {
+      body, html {
+        background: #fff !important;
+        color: #111 !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      .sidebar, .top-header, .sidebar-overlay, .header-controls, .filter-bar, .custom-range-bar,
+      .modal, .toast, .notif-popover, .history-sync-banner, #salesLoadMoreWrap,
+      .btn, button {
+        display: none !important;
+      }
+      .app-shell, .main-col, .main-scroll {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+        padding: 0 !important;
+      }
+      .desktop-table-wrap {
+        display: block !important;
+      }
+      .mobile-sales-list {
+        display: none !important;
+      }
+      .panel-card, .stat-card, .item-card {
+        border: 1px solid #ccc !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+        background: #fff !important;
+        color: #111 !important;
+      }
+      #view-sales th:last-child, #view-sales td:last-child,
+      #view-sales th:nth-last-child(3), #view-sales td:nth-last-child(3) {
+        display: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1555,6 +1774,10 @@
         </div>
 
         <div class="header-right">
+          <button type="button" class="icon-btn" id="quickSearchBtn" onclick="openQuickSearchModal()" title="Quick Search (Ctrl+K)" aria-label="Quick Search">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </button>
+
           <button type="button" class="btn btn-primary btn-sm" id="headerQuickAddBtn" onclick="openAddSaleModal()" style="border-radius:9999px; padding:0 12px;">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
             <span>Add Sale</span>
@@ -1618,6 +1841,10 @@
             📅 Philippines Time (PHT): Sun 12:00 AM – Sat 11:59 PM
           </div>
 
+          <div id="historySyncBanner" class="history-sync-banner">
+            <span id="historySyncBannerText">⏳ Syncing full history in background — showing recent records...</span>
+          </div>
+
           <!-- Dynamic Stat Cards Grid (Matches IMG_2338.MP4) -->
           <div id="dashboardStatsGrid" class="stats-grid"></div>
 
@@ -1666,7 +1893,7 @@
               <span>Recent Sales</span>
               <button class="btn btn-sm btn-outline" onclick="switchView('sales')">View All</button>
             </div>
-            <div class="table-responsive">
+            <div class="table-responsive desktop-table-wrap">
               <table class="clean-table">
                 <thead>
                   <tr>
@@ -1683,6 +1910,7 @@
                 <tbody id="recentSalesBody"></tbody>
               </table>
             </div>
+            <div id="recentSalesMobile" class="mobile-sales-list"></div>
           </div>
         </section>
 
@@ -1694,6 +1922,15 @@
               <p class="page-subtitle" id="salesCountSubtitle">0 records</p>
             </div>
             <div class="header-controls">
+              <button class="btn btn-outline" id="btnTrashSales" onclick="openTrashModal()" style="display:none;">
+                <span>🗑️ Trash</span>
+              </button>
+              <button class="btn btn-outline" id="btnAuditLog" onclick="openAuditLogModal()" style="display:none;">
+                <span>📜 Activity</span>
+              </button>
+              <button class="btn btn-outline" onclick="printCurrentReport()">
+                <span>🖨️ Print / PDF</span>
+              </button>
               <button class="btn btn-outline" onclick="openBulkSaleModal()">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
                 <span>Bulk Entry</span>
@@ -1761,7 +1998,7 @@
               <button class="btn btn-primary" onclick="openAddSaleModal()">+ Add Your First Sale</button>
             </div>
 
-            <div id="salesTableContainer" class="table-responsive">
+            <div id="salesTableContainer" class="table-responsive desktop-table-wrap">
               <table class="clean-table">
                 <thead>
                   <tr>
@@ -1786,6 +2023,7 @@
                 <tbody id="salesTableBody"></tbody>
               </table>
             </div>
+            <div id="salesMobileList" class="mobile-sales-list"></div>
             <div id="salesLoadMoreWrap" style="display:none; padding:12px; text-align:center; border-top:1px solid var(--border);">
               <button type="button" class="btn btn-sm btn-outline" id="salesLoadMoreBtn" onclick="loadMoreSalesRows()">Show More Sales</button>
             </div>
@@ -1821,6 +2059,14 @@
               <button class="btn btn-primary" onclick="openAddProductModal()">+ Add Product</button>
             </div>
           </div>
+
+          <div class="filter-bar" style="margin-bottom:12px;">
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" id="productSearchInput" class="input-control" placeholder="Search product or price..." oninput="renderSubscriptionProducts()">
+            </div>
+          </div>
+          <div id="productPageCatPills" class="cat-pills-row" style="margin-bottom:14px;"></div>
 
           <div id="subscriptionProductsPane">
             <div id="subscriptionProductList" class="cards-grid"></div>
@@ -1896,6 +2142,7 @@
               <p class="page-subtitle">Commission payouts and weekly salaries (Sun 12:00 AM – Sat 11:59 PM PHT)</p>
             </div>
             <div class="header-controls">
+              <button class="btn btn-outline" onclick="printCurrentReport()">🖨️ Print / PDF</button>
               <select id="payoutPeriodSelect" class="select-control" onchange="setPayoutPeriod(this.value)">
                 <option value="week" selected>Weekly</option>
                 <option value="month">This Month</option>
@@ -2038,8 +2285,10 @@
                   <label>Data Actions</label>
                   <div style="display:flex; gap:8px; flex-wrap:wrap;">
                     <button type="button" class="btn btn-outline" onclick="exportToCSV()">Export Sales CSV</button>
+                    <button type="button" class="btn btn-outline" id="btnMigrateReceipts" onclick="migrateLegacyReceipts()" style="display:none;">⚡ Optimize Old Receipts</button>
                     <button type="button" class="btn btn-danger" id="btnClearAll">Clear Sales Data</button>
                   </div>
+                  <div id="receiptMigrationStatus" style="display:none; font-size:12px; color:var(--primary); margin-top:6px; font-weight:500;"></div>
                 </div>
               </div>
             </div>
@@ -2083,6 +2332,7 @@
 
         <div class="form-field">
           <label>Product</label>
+          <div id="saleProductCatPills" class="cat-pills-row"></div>
           <select id="productSelect" class="select-control" required>
             <option value="">-- Select Product --</option>
           </select>
@@ -2622,6 +2872,40 @@
     </div>
   </div>
 
+  <!-- Quick Search / Command Modal (Ctrl+K) -->
+  <div id="quickSearchModal" class="modal">
+    <div class="modal-dialog" style="max-width:520px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Quick Search (Ctrl+K)</h3>
+        <button type="button" class="modal-close-btn" onclick="closeQuickSearchModal()">✕</button>
+      </div>
+      <input type="text" id="quickSearchInput" class="input-control" placeholder="Jump to view, product, buyer, account, or admin..." oninput="renderQuickSearchResults()" autocomplete="off">
+      <div id="quickSearchResults" class="quick-search-results"></div>
+    </div>
+  </div>
+
+  <!-- Trash / Deleted Sales Modal -->
+  <div id="trashSalesModal" class="modal">
+    <div class="modal-dialog wide">
+      <div class="modal-header">
+        <h3 class="modal-title">Recently Deleted Sales</h3>
+        <button type="button" class="modal-close-btn" onclick="closeTrashModal()">✕</button>
+      </div>
+      <div id="trashSalesList" class="form-grid" style="gap:8px; max-height:60vh; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Audit / Activity Log Modal -->
+  <div id="auditLogModal" class="modal">
+    <div class="modal-dialog wide">
+      <div class="modal-header">
+        <h3 class="modal-title">Activity & Audit Log</h3>
+        <button type="button" class="modal-close-btn" onclick="closeAuditLogModal()">✕</button>
+      </div>
+      <div id="auditLogList" class="form-grid" style="gap:8px; max-height:60vh; overflow-y:auto;"></div>
+    </div>
+  </div>
+
   <!-- Account Quick-Info Modal -->
   <div id="accountQuickModal" class="modal">
     <div class="modal-dialog" style="max-width:420px;">
@@ -2767,6 +3051,45 @@
         hash = hash & hash;
       }
       return hash.toString(36);
+    }
+
+    async function hashPinSecure(password, userKey = '') {
+      const text = `${APP_NAME}:${String(userKey).toLowerCase()}:${password}`;
+      if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        return 'sha256:' + hex;
+      }
+      return hashPassword(password);
+    }
+
+    function logAuditEvent(action, summary, meta = {}) {
+      try {
+        const id = Date.now() + '_' + Math.floor(Math.random() * 1000);
+        getRef('audit/' + id).set({
+          id,
+          action,
+          summary,
+          actor: currentSession ? currentSession.username : 'system',
+          timestamp: Date.now(),
+          date: getPHTDateString(new Date()),
+          ...meta
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
+    async function syncAccountStockStatus(accountId) {
+      if (!accountId) return;
+      const acc = accounts.find(a => (a.id || '').trim().toLowerCase() === String(accountId).trim().toLowerCase());
+      if (!acc || !acc.id) return;
+      const accKey = sanitizeUserKey(acc.id);
+      const total = parseInt(acc.totalProfiles) || 5;
+      const used = getAccountSalesList(acc).reduce((sum, s) => sum + (parseInt(s.quantity) || 1), 0);
+      const nextStatus = (total - used <= 0) ? 'sold' : 'stock';
+      if (acc.status !== nextStatus) {
+        acc.status = nextStatus;
+        getRef('accounts/' + accKey).update({ status: nextStatus }).catch(() => {});
+      }
     }
 
     // Connection Monitor
@@ -3071,6 +3394,9 @@
         document.getElementById('ownerProductActions').style.display = 'flex';
         document.getElementById('ownerShopSettingsCard').style.display = 'block';
         document.getElementById('ownerSaleOverrides').style.display = 'grid';
+        if (document.getElementById('btnTrashSales')) document.getElementById('btnTrashSales').style.display = 'inline-flex';
+        if (document.getElementById('btnAuditLog')) document.getElementById('btnAuditLog').style.display = 'inline-flex';
+        if (document.getElementById('btnMigrateReceipts')) document.getElementById('btnMigrateReceipts').style.display = 'inline-flex';
       } else {
         document.getElementById('navLabelDashboard').textContent = 'My Dashboard';
         document.getElementById('navLabelSales').textContent = 'My Sales';
@@ -3086,6 +3412,9 @@
         document.getElementById('ownerProductActions').style.display = 'none';
         document.getElementById('ownerShopSettingsCard').style.display = 'none';
         document.getElementById('ownerSaleOverrides').style.display = 'none';
+        if (document.getElementById('btnTrashSales')) document.getElementById('btnTrashSales').style.display = 'none';
+        if (document.getElementById('btnAuditLog')) document.getElementById('btnAuditLog').style.display = 'none';
+        if (document.getElementById('btnMigrateReceipts')) document.getElementById('btnMigrateReceipts').style.display = 'none';
         document.querySelectorAll('.owner-col').forEach(el => el.style.display = 'none');
       }
 
@@ -3249,8 +3578,44 @@
     let salesByUserMap = {};
     let trackingSalesByUserMap = {};
     let attachedSalesUsers = new Set();
+    let attachedSalesHandlers = {};
+    let pendingFullHistoryUsers = new Set();
     let salesTableVisibleLimit = 200;
     let shallowSalesLoaded = false;
+
+    function updateHistorySyncBanner() {
+      const banner = document.getElementById('historySyncBanner');
+      const text = document.getElementById('historySyncBannerText');
+      const syncTxt = document.getElementById('syncStatusText');
+      const syncEl = document.getElementById('syncStatus');
+      const count = pendingFullHistoryUsers.size;
+      if (banner && text) {
+        if (count > 0) {
+          banner.classList.add('show');
+          text.textContent = `⏳ Syncing full history (${count} profile${count === 1 ? '' : 's'} remaining) — recent records are ready...`;
+        } else {
+          banner.classList.remove('show');
+        }
+      }
+      if (syncTxt && syncEl) {
+        if (count > 0) {
+          syncEl.className = 'sync-badge syncing';
+          syncTxt.textContent = `Syncing (${count})...`;
+        } else if (isConnected) {
+          syncEl.className = 'sync-badge connected';
+          syncTxt.textContent = 'Synced';
+        }
+      }
+    }
+
+    function detachAllSalesListeners() {
+      Object.entries(attachedSalesHandlers).forEach(([uKey, handler]) => {
+        try { getRef('sales/' + uKey).off('value', handler); } catch (e) {}
+      });
+      attachedSalesHandlers = {};
+      attachedSalesUsers.clear();
+      pendingFullHistoryUsers.clear();
+    }
 
     function resolveSaleUserMatch(userKey, sale) {
       const keyLow = String(userKey || '').replace(/^@/, '').toLowerCase();
@@ -3319,11 +3684,21 @@
       updatePeriodVisibility();
       updateUI();
       updateNotifications();
+      updateLegacyReceiptHint();
+    }
+
+    function updateLegacyReceiptHint() {
+      const btn = document.getElementById('btnMigrateReceipts');
+      if (!btn || !isOwner()) return;
+      const legacyCount = (sales || []).filter(s => s.receiptUrl && String(s.receiptUrl).startsWith('data:image/')).length;
+      btn.textContent = legacyCount > 0 ? `⚡ Optimize Old Receipts (${legacyCount})` : '⚡ Receipts Optimized ✓';
     }
 
     function attachOwnerUserSalesListener(uKey) {
       if (!uKey || attachedSalesUsers.has(uKey)) return;
       attachedSalesUsers.add(uKey);
+      pendingFullHistoryUsers.add(uKey);
+      updateHistorySyncBanner();
 
       // Stage 1: Load recent 150 records fast so heavy nodes (e.g., 100MB+ receipt history) appear right away
       getRef('sales/' + uKey).orderByKey().limitToLast(150).once('value').then((snap) => {
@@ -3334,9 +3709,16 @@
       }).catch(() => {});
 
       // Stage 2: Stream full node per admin in background without blocking other admins
-      getRef('sales/' + uKey).on('value', (snap) => {
+      const handler = (snap) => {
+        pendingFullHistoryUsers.delete(uKey);
+        updateHistorySyncBanner();
         salesByUserMap[uKey] = parseUserSalesSnapshot(uKey, snap.val());
         scheduleRebuildMergedSales();
+      };
+      attachedSalesHandlers[uKey] = handler;
+      getRef('sales/' + uKey).on('value', handler, () => {
+        pendingFullHistoryUsers.delete(uKey);
+        updateHistorySyncBanner();
       });
     }
 
@@ -3394,6 +3776,8 @@
       };
 
       // Stage 1: Fast load of this admin's recent 150 sales
+      pendingFullHistoryUsers.add(userKey);
+      updateHistorySyncBanner();
       getRef('sales/' + userKey).orderByKey().limitToLast(150).once('value').then((snap) => {
         if (sales.length === 0) {
           sales = parseUserSalesSnapshot(userKey, snap.val()).map(mapAdminSale);
@@ -3409,7 +3793,9 @@
       }).catch(() => {});
 
       // Stage 2: Full listener for this admin's own node
-      getRef('sales/' + userKey).on('value', (snapshot) => {
+      const adminHandler = (snapshot) => {
+        pendingFullHistoryUsers.delete(userKey);
+        updateHistorySyncBanner();
         sales = parseUserSalesSnapshot(userKey, snapshot.val()).map(mapAdminSale);
         sales.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
         if (!allSalesForTracking || allSalesForTracking.length === 0) {
@@ -3419,6 +3805,11 @@
         updatePeriodVisibility();
         updateUI();
         updateNotifications();
+      };
+      attachedSalesHandlers[userKey] = adminHandler;
+      getRef('sales/' + userKey).on('value', adminHandler, () => {
+        pendingFullHistoryUsers.delete(userKey);
+        updateHistorySyncBanner();
       });
 
       // Stage 3: Lightweight inventory tracking across admins (recent 120 per user, stripped of heavy receipt base64)
@@ -4071,9 +4462,14 @@
 
     function renderRecentSales(recentList) {
       const tbody = document.getElementById('recentSalesBody');
+      const mobileWrap = document.getElementById('recentSalesMobile');
       if (!tbody) return;
       if (recentList.length === 0) {
         tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted-foreground); padding:24px;">No sales recorded yet</td></tr>`;
+        if (mobileWrap) {
+          mobileWrap.classList.remove('has-items');
+          mobileWrap.innerHTML = `<div class="empty-box" style="padding:20px;"><p>No sales recorded yet</p></div>`;
+        }
         return;
       }
       tbody.innerHTML = recentList.map(s => `
@@ -4091,6 +4487,30 @@
           <td><span class="badge ${s.sold ? 'badge-verified' : 'badge-pending'}">${s.sold ? 'Verified' : 'Pending'}</span></td>
         </tr>
       `).join('');
+
+      if (mobileWrap) {
+        mobileWrap.classList.add('has-items');
+        mobileWrap.innerHTML = recentList.map(s => {
+          const cap = (Number(s.buyPrice) || 0) * (parseInt(s.quantity) || 1);
+          const prof = Math.max((Number(s.totalPrice) || 0) - cap, 0);
+          return `
+            <div class="mobile-sale-card">
+              <div class="mobile-sale-top">
+                <div>
+                  <div style="font-weight:600; font-size:13px;">${s.productName || '-'}</div>
+                  <div style="font-size:11px; color:var(--muted-foreground);">${formatFriendlyDate(getSalePHTDate(s), true) || s.date || ''}${isOwner() ? ` • ${s.userName || '-'}` : ''}</div>
+                </div>
+                <span class="badge ${s.sold ? 'badge-verified' : 'badge-pending'}">${s.sold ? 'Verified' : 'Pending'}</span>
+              </div>
+              <div class="mobile-sale-meta">
+                <div><span style="color:var(--muted-foreground);">Qty</span><div style="font-weight:600;">${s.quantity}</div></div>
+                <div><span style="color:var(--muted-foreground);">Total</span><div style="font-weight:700;">${formatCurrency(s.totalPrice)}</div></div>
+                <div><span style="color:var(--muted-foreground);">Profit</span><div style="font-weight:700; color:var(--success);">${formatCurrency(prof)}</div></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     function renderAdminEarnings() {
@@ -4109,9 +4529,15 @@
       }
       const periodSales = getFilteredSales(true);
       const periodCache = buildUserWeekSalesCache(periodSales);
+      const todayStr = getPHTDateString(new Date());
       container.innerHTML = adminUsers.map(user => {
-        const uKey = sanitizeUserKey(user.username);
-        const userSales = periodSales.filter(s => (String(s.userId) === String(user.id) || s.userKey === uKey) && s.sold);
+        const uKey = sanitizeUserKey(user.username).toLowerCase();
+        const userSales = periodSales.filter(s => (String(s.userId) === String(user.id) || String(s.userKey || '').toLowerCase() === uKey) && s.sold);
+        const allThisAdminSales = (sales || []).filter(s => String(s.userId) === String(user.id) || String(s.userKey || '').toLowerCase() === uKey);
+        const latestDate = allThisAdminSales.length ? getSalePHTDate(allThisAdminSales[0]) : '';
+        let activityTag = 'No sales yet';
+        if (latestDate === todayStr) activityTag = 'Active today';
+        else if (latestDate) activityTag = `Last: ${formatFriendlyDate(latestDate)}`;
         const totals = userSales.reduce((acc, s) => {
           const qty = parseInt(s.quantity) || 1;
           const price = parseFloat(s.price) || 0;
@@ -4131,7 +4557,7 @@
             <div class="item-card-header">
               <div>
                 <div class="item-card-title">${name}</div>
-                <div class="item-card-sub">@${user.username.replace(/^@/, '')} • ${tierRate}% rate</div>
+                <div class="item-card-sub">@${user.username.replace(/^@/, '')} • ${tierRate}% rate • ${activityTag}</div>
               </div>
               <span class="badge badge-primary">${totals.items} sold</span>
             </div>
@@ -4453,9 +4879,14 @@
 
       const loadMoreWrap = document.getElementById('salesLoadMoreWrap');
       const loadMoreBtn = document.getElementById('salesLoadMoreBtn');
+      const mobileList = document.getElementById('salesMobileList');
       if (filtered.length === 0) {
         emptyBox.style.display = 'flex';
         tableWrap.style.display = 'none';
+        if (mobileList) {
+          mobileList.classList.remove('has-items');
+          mobileList.innerHTML = '';
+        }
         if (loadMoreWrap) loadMoreWrap.style.display = 'none';
         return;
       }
@@ -4474,7 +4905,7 @@
         }
       }
 
-      tbody.innerHTML = visibleRows.map(sale => {
+      const rowModels = visibleRows.map(sale => {
         const commTotal = (getEffectiveSaleUnitCommission(sale, filtered, salesCache) * (parseInt(sale.quantity) || 1)) + (Number(sale.tip) || 0);
         const hasTip = Number(sale.tip) > 0;
         const saleEmailLow = (sale.accountEmail || '').trim().toLowerCase();
@@ -4492,9 +4923,18 @@
             </button>
           `;
         }
-        return `
+        const dateFriendly = formatFriendlyDate(getSalePHTDate(sale), true) || sale.date || '-';
+        const capTotal = (Number(sale.buyPrice) || 0) * (parseInt(sale.quantity) || 1);
+        const profitTotal = Math.max((Number(sale.totalPrice) || 0) - capTotal, 0);
+        const receiptBtn = (sale.receiptUrl || sale.hasReceipt)
+          ? `<button type="button" class="btn btn-sm btn-outline" onclick="openReceiptModal('${sale.id}')" style="display:inline-flex; align-items:center; gap:4px; padding:3px 8px; font-size:11px; white-space:nowrap; color:var(--primary); font-weight:600;" title="View payment receipt">🧾 Receipt</button>`
+          : '<span style="color:var(--muted-foreground); font-size:12px;">—</span>';
+        return { sale, commTotal, hasTip, stockBadgeHtml, dateFriendly, capTotal, profitTotal, receiptBtn };
+      });
+
+      tbody.innerHTML = rowModels.map(({ sale, commTotal, hasTip, stockBadgeHtml, dateFriendly, capTotal, profitTotal, receiptBtn }) => `
           <tr>
-            <td title="${sale.date || ''}">${formatFriendlyDate(getSalePHTDate(sale), true) || sale.date || '-'}</td>
+            <td title="${sale.date || ''}">${dateFriendly}</td>
             ${isOwner() ? `<td>${sale.userName || '-'}</td>` : ''}
             <td style="font-weight:500;">
               ${sale.productName || '-'}
@@ -4507,19 +4947,13 @@
             <td>${sale.quantity}</td>
             <td>${formatCurrency(sale.price)}</td>
             <td style="font-weight:600;">${formatCurrency(sale.totalPrice)}</td>
-            <td style="color:var(--muted-foreground);">${formatCurrency((Number(sale.buyPrice) || 0) * (parseInt(sale.quantity) || 1))}</td>
-            <td style="color:var(--success); font-weight:600;">${formatCurrency(Math.max((Number(sale.totalPrice) || 0) - ((Number(sale.buyPrice) || 0) * (parseInt(sale.quantity) || 1)), 0))}</td>
+            <td style="color:var(--muted-foreground);">${formatCurrency(capTotal)}</td>
+            <td style="color:var(--success); font-weight:600;">${formatCurrency(profitTotal)}</td>
             <td style="color:var(--primary); font-weight:500;">
               ${formatCurrency(commTotal)}
               ${hasTip ? `<div style="font-size:10px; color:var(--muted-foreground);">(incl. tip)</div>` : ''}
             </td>
-            <td>
-              ${(sale.receiptUrl || sale.hasReceipt) ? `
-                <button type="button" class="btn btn-sm btn-outline" onclick="openReceiptModal('${sale.id}')" style="display:inline-flex; align-items:center; gap:4px; padding:3px 8px; font-size:11px; white-space:nowrap; color:var(--primary); font-weight:600;" title="View payment receipt">
-                  🧾 Receipt
-                </button>
-              ` : '<span style="color:var(--muted-foreground); font-size:12px;">—</span>'}
-            </td>
+            <td>${receiptBtn}</td>
             <td>
               <button type="button" onclick="toggleSaleStatus('${sale.id}')" style="background:none; border:none; padding:0; cursor:pointer;" title="Click to toggle status">
                 <span class="badge ${sale.sold ? 'badge-verified' : 'badge-pending'}">
@@ -4534,8 +4968,39 @@
               </div>
             </td>
           </tr>
-        `;
-      }).join('');
+      `).join('');
+
+      if (mobileList) {
+        mobileList.classList.add('has-items');
+        mobileList.innerHTML = rowModels.map(({ sale, commTotal, hasTip, stockBadgeHtml, dateFriendly, profitTotal, receiptBtn }) => `
+          <div class="mobile-sale-card">
+            <div class="mobile-sale-top">
+              <div style="min-width:0;">
+                <div style="font-weight:600; font-size:13px;">${sale.productName || '-'} <span class="badge badge-secondary" style="margin-left:4px;">${sale.accountType || 'Solo'} • ${sale.warranty || 'FW'}</span></div>
+                <div style="font-size:11px; color:var(--muted-foreground); margin-top:2px;">
+                  ${dateFriendly}${isOwner() ? ` • ${sale.userName || '-'}` : ''} • ${sale.buyerUsername || '-'}
+                </div>
+                ${sale.accountEmail ? `<div style="font-size:11px; color:var(--muted-foreground); overflow:hidden; text-overflow:ellipsis;">${sale.accountEmail}</div>` : ''}
+              </div>
+              <button type="button" onclick="toggleSaleStatus('${sale.id}')" style="background:none; border:none; padding:0; cursor:pointer; flex-shrink:0;">
+                <span class="badge ${sale.sold ? 'badge-verified' : 'badge-pending'}">${sale.sold ? 'Verified' : 'Pending'}</span>
+              </button>
+            </div>
+            <div class="mobile-sale-meta">
+              <div><span style="color:var(--muted-foreground);">Total (${sale.quantity}x)</span><div style="font-weight:700;">${formatCurrency(sale.totalPrice)}${hasTip ? ' *' : ''}</div></div>
+              <div><span style="color:var(--muted-foreground);">Profit</span><div style="font-weight:700; color:var(--success);">${formatCurrency(profitTotal)}</div></div>
+              <div><span style="color:var(--muted-foreground);">Salary</span><div style="font-weight:700; color:var(--primary);">${formatCurrency(commTotal)}</div></div>
+            </div>
+            <div class="mobile-sale-actions">
+              <div style="display:flex; gap:6px; align-items:center;">${stockBadgeHtml}${receiptBtn}</div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-sm btn-outline" onclick="editSale('${sale.id}')">Edit</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteSale('${sale.id}')">Delete</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
     }
 
     function openAccountQuickModal(accountId) {
@@ -4596,8 +5061,9 @@
       const userKey = sale.userKey || sanitizeUserKey(sale.soldBy || currentSession.username);
       const nextSold = !sale.sold;
       showSyncingIndicator();
-      getRef(`sales/${userKey}/${saleId}`).update({ sold: nextSold }).then(() => {
+      getRef(`sales/${userKey}/${saleId}`).update({ sold: nextSold, updatedAt: Date.now() }).then(() => {
         showToast(`Marked as ${nextSold ? 'Verified / Sold' : 'Pending'}`);
+        logAuditEvent('status_toggle', `${sale.productName || 'Sale'} marked ${nextSold ? 'Verified' : 'Pending'}`, { saleId });
         autoCalculatePayouts();
       });
     }
@@ -4668,8 +5134,22 @@
         const [y, m] = curVal.split('-').map(Number);
         calendarViewState[inputId] = { year: y, month: m - 1 };
         renderCalendarPopover(inputId);
+        popover.style.left = '';
+        popover.style.right = '';
         popover.classList.add('open');
         if (trigger) trigger.classList.add('open');
+        requestAnimationFrame(() => {
+          const rect = popover.getBoundingClientRect();
+          if (rect.right > window.innerWidth - 12) {
+            popover.style.left = 'auto';
+            popover.style.right = '0';
+          }
+          const rectAfter = popover.getBoundingClientRect();
+          if (rectAfter.left < 12) {
+            popover.style.left = '0';
+            popover.style.right = 'auto';
+          }
+        });
       }
     }
 
@@ -4782,6 +5262,8 @@
       }
       populateAccountEmailDatalist();
       removeAttachedReceipt();
+      selectedSaleProductCategory = 'all';
+      updateProductDropdown();
       setCalendarDate('saleDateInput', getPHTDateString(new Date()));
       closeAllCalendarPopovers();
       if (document.getElementById('saleCustomCommissionInput')) {
@@ -4865,24 +5347,160 @@
       return allSubs.find(p => String(p.id) === String(productId));
     }
 
+    let selectedSaleProductCategory = 'all';
+    let selectedProductPageCategory = 'all';
+
+    const PRODUCT_BRAND_PATTERNS = [
+      { label: 'Loklok', regex: /\bloklok\b/i },
+      { label: 'HBO', regex: /\bhbo\b/i },
+      { label: 'CapCut', regex: /\bcapcut\b/i },
+      { label: 'ChatGPT', regex: /\b(chatgpt|cgpt)\b/i },
+      { label: 'Disney+', regex: /\bdisney\b/i },
+      { label: 'Netflix', regex: /\bnetflix\b/i },
+      { label: 'Spotify', regex: /\bspotify\b/i },
+      { label: 'Canva', regex: /\bcanva\b/i },
+      { label: 'Grammarly', regex: /\bgrammarly\b/i },
+      { label: 'Scribd', regex: /\bscribd\b/i },
+      { label: 'Meitu', regex: /\bmeitu\b/i },
+      { label: 'Prime Video', regex: /\bprime\b/i },
+      { label: 'YouTube', regex: /\byoutube\b/i },
+      { label: 'Zoom', regex: /\bzoom\b/i },
+      { label: 'NBA League Pass', regex: /\bnba\b/i },
+      { label: 'Apple Music', regex: /\bapple\s*music\b/i },
+      { label: 'iQIYI', regex: /\biqiyi\b/i },
+      { label: 'Duolingo', regex: /\bduolingo\b/i },
+      { label: 'Quizlet+', regex: /\bquizlet\b/i },
+      { label: 'Microsoft 365', regex: /\b(ms\s*365|microsoft\s*365)\b/i },
+      { label: 'Google AI', regex: /\bgoogle\s*ai\b/i },
+      { label: 'ExpressVPN', regex: /\bexpress\s*vpn\b/i },
+      { label: 'WOW Presents+', regex: /\bwow\s*presents\b/i },
+      { label: 'Telegram / TGA', regex: /\b(tga|telegram)\b/i },
+      { label: 'VIU', regex: /\bviu\b/i },
+      { label: 'Vivamax', regex: /\bvivamax\b/i }
+    ];
+
+    function getProductBrandCategory(p) {
+      if (!p) return 'Other';
+      const rawCat = String(p.category || '').trim();
+      const rawName = String(p.name || '').trim();
+      if (rawCat && rawCat.toLowerCase() !== 'general' && rawCat.toLowerCase() !== rawName.toLowerCase()) {
+        return rawCat;
+      }
+      for (const rule of PRODUCT_BRAND_PATTERNS) {
+        if (rule.regex.test(rawName)) return rule.label;
+      }
+      if (Array.isArray(shopApps)) {
+        const lowerName = rawName.toLowerCase();
+        for (const app of shopApps) {
+          const cleanApp = String(app || '').trim();
+          if (cleanApp && lowerName.includes(cleanApp.toLowerCase())) {
+            return cleanApp;
+          }
+        }
+      }
+      const stripped = rawName.replace(/^(?:\d+\s*[dmyw]\s+)+/i, '').trim();
+      const firstWord = stripped.split(/[\s(/-]+/)[0] || '';
+      if (firstWord) {
+        return firstWord.charAt(0).toUpperCase() + firstWord.slice(1);
+      }
+      return 'Other';
+    }
+
+    function getGroupedProducts(productsList) {
+      const groups = new Map();
+      (productsList || []).forEach(p => {
+        if (!p || !p.id) return;
+        const cat = getProductBrandCategory(p);
+        if (!groups.has(cat)) groups.set(cat, []);
+        groups.get(cat).push(p);
+      });
+      const entries = Array.from(groups.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+      entries.forEach(([, items]) => {
+        items.sort((a, b) => {
+          const pA = Number(a.soloPrice ?? a.sellPrice ?? a.fullPrice ?? a.sharedPrice ?? 0);
+          const pB = Number(b.soloPrice ?? b.sellPrice ?? b.fullPrice ?? b.sharedPrice ?? 0);
+          if (pA !== pB) return pA - pB;
+          return String(a.name || '').localeCompare(String(b.name || ''));
+        });
+      });
+      return entries;
+    }
+
+    function escapeHtmlAttr(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function buildGroupedProductOptionsHtml(productsList, activeCategory = 'all', placeholder = '-- Select Subscription Product --', includeDataSell = false) {
+      let html = `<option value="">${escapeHtmlAttr(placeholder)}</option>`;
+      const groups = getGroupedProducts(productsList);
+      if (groups.length === 0) {
+        html += `<option value="" disabled>No products added yet</option>`;
+        return html;
+      }
+      const visibleGroups = (activeCategory && activeCategory !== 'all')
+        ? groups.filter(([cat]) => cat === activeCategory)
+        : groups;
+
+      visibleGroups.forEach(([cat, items]) => {
+        html += `<optgroup label="${escapeHtmlAttr(cat)} (${items.length})">`;
+        items.forEach(sp => {
+          const pPrice = Number(sp.soloPrice ?? sp.sellPrice ?? sp.fullPrice ?? sp.sharedPrice ?? 0);
+          const sellAttr = includeDataSell ? ` data-sell="${pPrice}"` : '';
+          html += `<option value="${escapeHtmlAttr(sp.id)}"${sellAttr}>${escapeHtmlAttr(sp.name)} — ${escapeHtmlAttr(formatCurrency(pPrice))}</option>`;
+        });
+        html += `</optgroup>`;
+      });
+      return html;
+    }
+
+    function renderCategoryPills(containerId, groups, activeCategory, handlerName) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      if (!groups || groups.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+      const totalCount = groups.reduce((sum, [, items]) => sum + items.length, 0);
+      let html = `<button type="button" class="cat-pill ${activeCategory === 'all' ? 'active' : ''}" onclick="${handlerName}('all')">All (${totalCount})</button>`;
+      groups.forEach(([cat, items]) => {
+        const safeCat = cat.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        html += `<button type="button" class="cat-pill ${activeCategory === cat ? 'active' : ''}" onclick="${handlerName}('${safeCat}')">${escapeHtmlAttr(cat)} (${items.length})</button>`;
+      });
+      container.innerHTML = html;
+    }
+
+    function selectSaleProductCategory(cat) {
+      selectedSaleProductCategory = cat || 'all';
+      updateProductDropdown();
+    }
+
+    function selectProductPageCategory(cat) {
+      selectedProductPageCategory = cat || 'all';
+      renderSubscriptionProducts();
+    }
+
     function updateProductDropdown() {
       const select = document.getElementById('productSelect');
       if (!select) return;
-      select.innerHTML = '<option value="">-- Select Subscription Product --</option>';
-
       const allSubs = getAllSubscriptionProducts();
-      if (allSubs.length === 0) {
-        select.innerHTML += '<option value="" disabled>No products added yet</option>';
-        return;
+      const groups = getGroupedProducts(allSubs);
+      if (selectedSaleProductCategory !== 'all' && !groups.some(([cat]) => cat === selectedSaleProductCategory)) {
+        selectedSaleProductCategory = 'all';
       }
-
-      allSubs.forEach(sp => {
-        const pPrice = Number(sp.soloPrice || sp.sellPrice || sp.fullPrice || sp.sharedPrice || 0);
-        const opt = document.createElement('option');
-        opt.value = sp.id;
-        opt.textContent = `${sp.name} — ${formatCurrency(pPrice)}`;
-        select.appendChild(opt);
-      });
+      const prevVal = select.value;
+      renderCategoryPills('saleProductCatPills', groups, selectedSaleProductCategory, 'selectSaleProductCategory');
+      select.innerHTML = buildGroupedProductOptionsHtml(allSubs, selectedSaleProductCategory, '-- Select Subscription Product --', false);
+      if (prevVal && Array.from(select.options).some(o => o.value === prevVal)) {
+        select.value = prevVal;
+      } else if (prevVal) {
+        select.value = '';
+        displayProductDetails('');
+      }
     }
 
     document.getElementById('productSelect').addEventListener('change', function() {
@@ -5169,39 +5787,76 @@
 
       const rawReceipt = document.getElementById('saleReceiptUrlInput')?.value.trim() || '';
       const isInlineDataReceipt = rawReceipt.startsWith('data:image/');
-      const newSale = {
-        id: saleId,
-        userId: targetUserId,
-        userName: targetUserName,
-        userRole: targetUserRole,
-        userKey: targetUserKey,
-        soldBy: targetUsername,
-        recordedBy: currentSession.username,
-        productId: productId,
-        productName: product.name,
-        buyerUsername: buyerUsername,
-        accountEmail: accountEmail,
-        warranty: warranty,
-        accountType: accountType,
-        accountId: accountId,
-        profileNumber: profileNumber,
-        quantity: quantity,
-        price: price,
-        buyPrice: buyPrice,
-        sellPrice: price,
-        tip: tip,
-        commission: commissionAmount,
-        customCommission: hasCustomCommission ? commissionAmount : null,
-        totalPrice: (price * quantity) + tip,
-        totalCommission: (commissionAmount * quantity) + tip,
-        sold: document.getElementById('productSoldStatus').value === 'yes',
-        date: chosenDate,
-        timestamp: isEditing && editingSale.timestamp ? editingSale.timestamp : timestamp,
-        hasReceipt: !!rawReceipt,
-        receiptUrl: isInlineDataReceipt ? null : (rawReceipt || null)
-      };
+
+      if (!isEditing && buyerUsername) {
+        const dup = (sales || []).find(s =>
+          String(s.userKey || '').toLowerCase() === targetUserKey.toLowerCase()
+          && String(s.productId) === String(productId)
+          && getSalePHTDate(s) === chosenDate
+          && String(s.buyerUsername || '').trim().toLowerCase() === buyerUsername.toLowerCase()
+          && Number(s.quantity || 1) === Number(quantity)
+        );
+        if (dup) {
+          if (!confirm(`Possible duplicate: ${product.name} for ${buyerUsername} (${quantity}x) on ${formatFriendlyDate(chosenDate, true)} already exists. Save anyway?`)) {
+            return;
+          }
+        }
+      }
+
+      const submitBtn = document.querySelector('#addSaleForm button[type="submit"]');
+      const origBtnText = submitBtn ? submitBtn.textContent : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Saving...';
+      }
 
       try {
+        if (isEditing && editingSale.userKey) {
+          const remoteSnap = await getRef('sales/' + editingSale.userKey + '/' + saleId + '/updatedAt').once('value');
+          const remoteUpdatedAt = Number(remoteSnap.val() || 0);
+          const loadedUpdatedAt = Number(editingSale._loadedUpdatedAt || editingSale.updatedAt || editingSale.timestamp || 0);
+          if (remoteUpdatedAt && loadedUpdatedAt && remoteUpdatedAt > loadedUpdatedAt) {
+            if (!confirm('Someone else updated this sale while you were editing it. Overwrite their changes?')) {
+              return;
+            }
+          }
+        }
+
+        const nowMs = Date.now();
+        const newSale = {
+          id: saleId,
+          userId: targetUserId,
+          userName: targetUserName,
+          userRole: targetUserRole,
+          userKey: targetUserKey,
+          soldBy: targetUsername,
+          recordedBy: currentSession.username,
+          productId: productId,
+          productName: product.name,
+          buyerUsername: buyerUsername,
+          accountEmail: accountEmail,
+          warranty: warranty,
+          accountType: accountType,
+          accountId: accountId,
+          profileNumber: profileNumber,
+          quantity: quantity,
+          price: price,
+          buyPrice: buyPrice,
+          sellPrice: price,
+          tip: tip,
+          commission: commissionAmount,
+          customCommission: hasCustomCommission ? commissionAmount : null,
+          totalPrice: (price * quantity) + tip,
+          totalCommission: (commissionAmount * quantity) + tip,
+          sold: document.getElementById('productSoldStatus').value === 'yes',
+          date: chosenDate,
+          timestamp: isEditing && editingSale.timestamp ? editingSale.timestamp : timestamp,
+          updatedAt: nowMs,
+          updatedBy: currentSession.username,
+          hasReceipt: !!rawReceipt,
+          receiptUrl: isInlineDataReceipt ? null : (rawReceipt || null)
+        };
+
         showSyncingIndicator();
         if (isEditing && editingSale.userKey && editingSale.userKey !== targetUserKey) {
           await getRef('sales/' + editingSale.userKey + '/' + saleId).remove();
@@ -5212,21 +5867,30 @@
           await getRef('receipts/' + saleId).remove().catch(() => {});
         }
         await getRef('sales/' + targetUserKey + '/' + saleId).set(newSale);
+        logAuditEvent(isEditing ? 'edit' : 'create', `${isEditing ? 'Updated' : 'Added'} ${product.name} (${quantity}x) for ${buyerUsername || '-'}`, { saleId, targetUserKey });
+        if (accountId || accountEmail) syncAccountStockStatus(accountId || accountEmail);
         closeSaleModal();
         editingSale = null;
         showToast(isEditing ? 'Sale updated!' : 'Sale added!');
         autoCalculatePayouts();
       } catch (err) {
-        showToast(err.message, 'error');
+        showToast(err.message || 'Failed to save sale', 'error');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = origBtnText || '+ Add Sale';
+        }
       }
     });
 
     function editSale(id) {
       const sale = sales.find(s => String(s.id) === String(id));
       if (!sale) return;
-      editingSale = { ...sale };
+      editingSale = { ...sale, _loadedUpdatedAt: sale.updatedAt || sale.timestamp || 0 };
       const titleText = document.getElementById('saleModalTitleText');
       if (titleText) titleText.textContent = 'Edit Sale';
+      selectedSaleProductCategory = 'all';
+      updateProductDropdown();
       document.getElementById('productSelect').value = sale.productId;
       document.getElementById('productQuantity').value = sale.quantity || 1;
       document.getElementById('productPriceInput').value = Number(sale.price || 0).toFixed(2);
@@ -5287,16 +5951,127 @@
     function deleteSale(saleId) {
       const sale = sales.find(s => String(s.id) === String(saleId));
       if (!sale) return;
-      if (!confirm(`Delete ${sale.productName || 'this sale'}?`)) return;
+      if (!confirm(`Move ${sale.productName || 'this sale'} to Trash?`)) return;
       const userKey = sale.userKey || sanitizeUserKey(sale.soldBy || currentSession.username);
+      const deletedRecord = {
+        ...sale,
+        deletedAt: Date.now(),
+        deletedBy: currentSession ? currentSession.username : 'user'
+      };
       showSyncingIndicator();
-      getRef(`sales/${userKey}/${saleId}`).remove()
+      getRef(`deletedSales/${userKey}/${saleId}`).set(deletedRecord)
+        .then(() => getRef(`sales/${userKey}/${saleId}`).remove())
         .then(() => {
-          if (sale.hasReceipt) getRef('receipts/' + saleId).remove().catch(() => {});
-          showToast('Sale deleted');
+          logAuditEvent('delete', `Moved ${sale.productName || 'Sale'} (${sale.buyerUsername || '-'}) to Trash`, { saleId, userKey });
+          if (sale.accountId || sale.accountEmail) syncAccountStockStatus(sale.accountId || sale.accountEmail);
+          showToast('Moved to Trash');
           autoCalculatePayouts();
         })
         .catch(err => showToast(err.message, 'error'));
+    }
+
+    function openTrashModal() {
+      if (!isOwner()) return;
+      const listEl = document.getElementById('trashSalesList');
+      if (listEl) listEl.innerHTML = '<p style="color:var(--muted-foreground); font-size:12px;">Loading deleted sales...</p>';
+      document.getElementById('trashSalesModal').classList.add('show');
+      getRef('deletedSales').once('value').then((snap) => {
+        const data = snap.val() || {};
+        const items = [];
+        Object.keys(data).forEach(uKey => {
+          const map = data[uKey] || {};
+          Object.keys(map).forEach(sKey => {
+            if (map[sKey]) items.push({ ...map[sKey], id: sKey, userKey: uKey });
+          });
+        });
+        items.sort((a, b) => (b.deletedAt || 0) - (a.deletedAt || 0));
+        if (!listEl) return;
+        if (items.length === 0) {
+          listEl.innerHTML = '<div class="empty-box" style="padding:24px;"><p>Trash is empty.</p></div>';
+          return;
+        }
+        listEl.innerHTML = items.map(item => `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; background:var(--muted); border-radius:10px; border:1px solid var(--border); flex-wrap:wrap;">
+            <div>
+              <div style="font-weight:600; font-size:13px;">${item.productName || 'Sale'} • ${formatCurrency(item.totalPrice || 0)}</div>
+              <div style="font-size:11px; color:var(--muted-foreground);">
+                ${item.userName || item.userKey} • ${item.buyerUsername || '-'} • Sale Date: ${formatFriendlyDate(item.date, true)} • Deleted by ${item.deletedBy || '-'}
+              </div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-sm btn-primary" onclick="restoreDeletedSale('${item.userKey}', '${item.id}')">Restore</button>
+              <button type="button" class="btn btn-sm btn-danger" onclick="permanentlyDeleteSale('${item.userKey}', '${item.id}', ${!!item.hasReceipt})">Delete Forever</button>
+            </div>
+          </div>
+        `).join('');
+      });
+    }
+
+    function closeTrashModal() {
+      document.getElementById('trashSalesModal').classList.remove('show');
+    }
+
+    async function restoreDeletedSale(userKey, saleId) {
+      try {
+        const snap = await getRef(`deletedSales/${userKey}/${saleId}`).once('value');
+        const item = snap.val();
+        if (!item) return;
+        const restored = { ...item };
+        delete restored.deletedAt;
+        delete restored.deletedBy;
+        restored.updatedAt = Date.now();
+        await getRef(`sales/${userKey}/${saleId}`).set(restored);
+        await getRef(`deletedSales/${userKey}/${saleId}`).remove();
+        logAuditEvent('restore', `Restored ${restored.productName || 'Sale'} from Trash`, { saleId, userKey });
+        if (restored.accountId || restored.accountEmail) syncAccountStockStatus(restored.accountId || restored.accountEmail);
+        showToast('Sale restored!');
+        openTrashModal();
+        autoCalculatePayouts();
+      } catch (err) {
+        showToast(err.message || 'Restore failed', 'error');
+      }
+    }
+
+    async function permanentlyDeleteSale(userKey, saleId, hasReceipt) {
+      if (!confirm('Permanently delete this sale? This cannot be undone.')) return;
+      try {
+        await getRef(`deletedSales/${userKey}/${saleId}`).remove();
+        if (hasReceipt) await getRef(`receipts/${saleId}`).remove().catch(() => {});
+        logAuditEvent('purge', `Permanently deleted sale ${saleId}`, { saleId, userKey });
+        showToast('Permanently deleted');
+        openTrashModal();
+      } catch (err) {
+        showToast(err.message || 'Delete failed', 'error');
+      }
+    }
+
+    function openAuditLogModal() {
+      if (!isOwner()) return;
+      const listEl = document.getElementById('auditLogList');
+      if (listEl) listEl.innerHTML = '<p style="color:var(--muted-foreground); font-size:12px;">Loading activity...</p>';
+      document.getElementById('auditLogModal').classList.add('show');
+      getRef('audit').orderByKey().limitToLast(60).once('value').then((snap) => {
+        const data = snap.val() || {};
+        const items = Object.values(data).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        if (!listEl) return;
+        if (items.length === 0) {
+          listEl.innerHTML = '<div class="empty-box" style="padding:24px;"><p>No activity recorded yet.</p></div>';
+          return;
+        }
+        listEl.innerHTML = items.map(ev => `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 12px; background:var(--muted); border-radius:10px; border:1px solid var(--border);">
+            <div>
+              <div style="font-size:13px; font-weight:500;">${ev.summary || ev.action}</div>
+              <div style="font-size:11px; color:var(--muted-foreground);">By ${ev.actor || '-'} • ${formatFriendlyDate(ev.date, true)}</div>
+            </div>
+            <span class="badge badge-secondary" style="text-transform:uppercase;">${ev.action || 'log'}</span>
+          </div>
+        `).join('');
+      });
+    }
+
+    function closeAuditLogModal() {
+      document.getElementById('auditLogModal').classList.remove('show');
     }
 
     // =================== BULK SALES ===================
@@ -5320,12 +6095,9 @@
       const tr = document.createElement('tr');
       tr.id = `bulk-row-${rowId}`;
       const listToDisplay = getAllSubscriptionProducts();
-      const opts = listToDisplay.map(p => {
-        const sPrice = p.soloPrice || p.sellPrice || p.fullPrice || 0;
-        return `<option value="${p.id}" data-sell="${sPrice}">${p.name}</option>`;
-      }).join('');
+      const opts = buildGroupedProductOptionsHtml(listToDisplay, 'all', '-- Select --', true);
       tr.innerHTML = `
-        <td><select class="select-control bulk-product" onchange="updateBulkRowDetails(${rowId})"><option value="">-- Select --</option>${opts}</select></td>
+        <td><select class="select-control bulk-product" onchange="updateBulkRowDetails(${rowId})">${opts}</select></td>
         <td><select class="select-control bulk-account-type"><option value="Solo">Solo</option><option value="Shared">Shared</option></select></td>
         <td><select class="select-control bulk-warranty"><option value="FW">FW</option><option value="NW">NW</option></select></td>
         <td><input type="text" class="input-control bulk-username" placeholder="@buyer"></td>
@@ -5372,64 +6144,100 @@
         bulkDate = todayPht;
       }
       const bulkWeekRange = getWeekRangeForDate(bulkDate);
-      let saved = 0;
+
+      const pendingItems = [];
+      let totalPreview = 0;
       for (const rowId of bulkSalesRows) {
         const row = document.getElementById(`bulk-row-${rowId}`);
         if (!row) continue;
         const productId = row.querySelector('.bulk-product').value;
         if (!productId) continue;
-        const product = findProductById(productId);
-        const buyPrice = parseFloat(row.querySelector('.bulk-buy')?.value) || (product ? Number(product.buyPrice ?? product.capital ?? 0) : 0);
-        const price = parseFloat(row.querySelector('.bulk-sell').value) || 0;
-        const qty = parseInt(row.querySelector('.bulk-qty').value) || 1;
+        const price = parseFloat(row.querySelector('.bulk-sell').value);
+        const qty = parseInt(row.querySelector('.bulk-qty').value);
         const tip = parseFloat(row.querySelector('.bulk-tip')?.value) || 0;
-        const existingUserSales = getUserWeeklyVerifiedSales(currentSession, bulkWeekRange);
-        const comm = calculateUnitCommission(product, price, buyPrice, currentSession, existingUserSales + (price * qty));
-        const saleId = Date.now() + saved;
-        const bulkBuyer = row.querySelector('.bulk-username').value.trim() || '-';
-        const bulkEmail = row.querySelector('.bulk-email').value.trim() || '-';
-        let bulkAccId = null;
-        if (bulkEmail && bulkEmail !== '-') {
-          const matchedAcc = accounts.find(a => (a.id || '').trim().toLowerCase() === bulkEmail.toLowerCase());
-          if (matchedAcc) bulkAccId = matchedAcc.id;
+        if (isNaN(price) || price < 0 || isNaN(qty) || qty < 1 || tip < 0) {
+          showToast('Check invalid price, quantity, or tip in bulk rows', 'error');
+          return;
         }
-        await getRef(`sales/${userKey}/${saleId}`).set({
-          id: saleId,
-          userId: currentSession.id,
-          userName: (currentSession.customName || currentSession.username).replace(/^@/, ''),
-          userRole: currentSession.role,
-          userKey,
-          soldBy: currentSession.username,
-          recordedBy: currentSession.username,
-          productId,
-          productName: product ? product.name : 'Product',
-          buyerUsername: bulkBuyer,
-          accountEmail: bulkEmail,
-          accountId: bulkAccId,
-          warranty: row.querySelector('.bulk-warranty').value,
-          accountType: row.querySelector('.bulk-account-type').value,
-          quantity: qty,
-          price,
-          buyPrice,
-          sellPrice: price,
-          commission: comm,
-          tip: tip,
-          totalPrice: (price * qty) + tip,
-          totalCommission: (comm * qty) + tip,
-          sold: row.querySelector('.bulk-status').value === 'yes',
-          date: bulkDate,
-          timestamp: Date.now()
-        });
-        saved++;
+        totalPreview += (price * qty) + tip;
+        pendingItems.push({ row, productId, price, qty, tip });
       }
-      if (saved > 0) {
+      if (pendingItems.length === 0) {
+        showToast('Select at least one product', 'error');
+        return;
+      }
+      if (pendingItems.length > 50) {
+        showToast('Maximum 50 rows per bulk batch', 'error');
+        return;
+      }
+      if (!confirm(`Save ${pendingItems.length} bulk sale${pendingItems.length === 1 ? '' : 's'} totaling ${formatCurrency(totalPreview)} for ${formatFriendlyDate(bulkDate, true)}?`)) {
+        return;
+      }
+
+      const saveBtn = document.querySelector('#bulkSaleModal .btn-primary');
+      if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Saving...'; }
+
+      let saved = 0;
+      const linkedAccounts = new Set();
+      try {
+        for (const item of pendingItems) {
+          const { row, productId, price, qty, tip } = item;
+          const product = findProductById(productId);
+          const buyPrice = parseFloat(row.querySelector('.bulk-buy')?.value) || (product ? Number(product.buyPrice ?? product.capital ?? 0) : 0);
+          const existingUserSales = getUserWeeklyVerifiedSales(currentSession, bulkWeekRange);
+          const comm = calculateUnitCommission(product, price, buyPrice, currentSession, existingUserSales + (price * qty));
+          const saleId = Date.now() + saved;
+          const bulkBuyer = row.querySelector('.bulk-username').value.trim() || '-';
+          const bulkEmail = row.querySelector('.bulk-email').value.trim() || '-';
+          let bulkAccId = null;
+          if (bulkEmail && bulkEmail !== '-') {
+            const matchedAcc = accounts.find(a => (a.id || '').trim().toLowerCase() === bulkEmail.toLowerCase());
+            if (matchedAcc) {
+              bulkAccId = matchedAcc.id;
+              linkedAccounts.add(matchedAcc.id);
+            }
+          }
+          await getRef(`sales/${userKey}/${saleId}`).set({
+            id: saleId,
+            userId: currentSession.id,
+            userName: (currentSession.customName || currentSession.username).replace(/^@/, ''),
+            userRole: currentSession.role,
+            userKey,
+            soldBy: currentSession.username,
+            recordedBy: currentSession.username,
+            productId,
+            productName: product ? product.name : 'Product',
+            buyerUsername: bulkBuyer,
+            accountEmail: bulkEmail,
+            accountId: bulkAccId,
+            warranty: row.querySelector('.bulk-warranty').value,
+            accountType: row.querySelector('.bulk-account-type').value,
+            quantity: qty,
+            price,
+            buyPrice,
+            sellPrice: price,
+            commission: comm,
+            tip: tip,
+            totalPrice: (price * qty) + tip,
+            totalCommission: (comm * qty) + tip,
+            sold: row.querySelector('.bulk-status').value === 'yes',
+            date: bulkDate,
+            timestamp: Date.now(),
+            updatedAt: Date.now()
+          });
+          saved++;
+        }
+        logAuditEvent('bulk_create', `Saved ${saved} bulk sales (${formatCurrency(totalPreview)}) for ${bulkDate}`, { count: saved });
+        linkedAccounts.forEach(accId => syncAccountStockStatus(accId));
         document.getElementById('bulkSalesTableBody').innerHTML = '';
         bulkSalesRows = [];
         closeBulkSaleModal();
         showToast(`Saved ${saved} sales!`);
         autoCalculatePayouts();
-      } else {
-        showToast('Select at least one product', 'error');
+      } catch (err) {
+        showToast(err.message || 'Bulk save failed', 'error');
+      } finally {
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save All Rows'; }
       }
     }
 
@@ -5467,6 +6275,12 @@
       const container = document.getElementById('subscriptionProductList');
       if (!container) return;
       const allSubs = getAllSubscriptionProducts();
+      const allGroups = getGroupedProducts(allSubs);
+      if (selectedProductPageCategory !== 'all' && !allGroups.some(([cat]) => cat === selectedProductPageCategory)) {
+        selectedProductPageCategory = 'all';
+      }
+      renderCategoryPills('productPageCatPills', allGroups, selectedProductPageCategory, 'selectProductPageCategory');
+
       if (allSubs.length === 0) {
         container.innerHTML = `
           <div class="panel-card" style="grid-column:1/-1;">
@@ -5479,41 +6293,83 @@
         `;
         return;
       }
-      container.innerHTML = allSubs.map(p => {
-        const buy = Number(p.buyPrice ?? p.capital ?? 0);
-        const sell = Number(p.sellPrice ?? p.soloPrice ?? p.sharedPrice ?? p.fullPrice ?? 0);
-        const profit = Math.max(sell - buy, 0);
-        const typeLabel = getProductType(p);
-        const isSolo = typeLabel === 'Solo';
+
+      const searchTerm = (document.getElementById('productSearchInput')?.value || '').trim().toLowerCase();
+      let filtered = allSubs;
+      if (selectedProductPageCategory !== 'all') {
+        filtered = filtered.filter(p => getProductBrandCategory(p) === selectedProductPageCategory);
+      }
+      if (searchTerm) {
+        filtered = filtered.filter(p => {
+          const sellStr = String(p.sellPrice ?? p.soloPrice ?? p.sharedPrice ?? p.fullPrice ?? 0);
+          return (p.name || '').toLowerCase().includes(searchTerm)
+            || getProductBrandCategory(p).toLowerCase().includes(searchTerm)
+            || sellStr.includes(searchTerm);
+        });
+      }
+
+      const groups = getGroupedProducts(filtered);
+      if (groups.length === 0) {
+        container.innerHTML = `
+          <div class="panel-card" style="grid-column:1/-1;">
+            <div class="empty-box">
+              <h4>No Matching Products</h4>
+              <p>Try a different product name or category filter.</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = groups.map(([cat, items]) => {
+        const cardsHtml = items.map(p => {
+          const buy = Number(p.buyPrice ?? p.capital ?? 0);
+          const sell = Number(p.sellPrice ?? p.soloPrice ?? p.sharedPrice ?? p.fullPrice ?? 0);
+          const profit = Math.max(sell - buy, 0);
+          const typeLabel = getProductType(p);
+          const isSolo = typeLabel === 'Solo';
+
+          return `
+            <div class="item-card">
+              <div class="item-card-header">
+                <div>
+                  <div class="item-card-title">${p.name}</div>
+                  <div class="item-card-sub"><span class="badge ${isSolo ? 'badge-primary' : 'badge-secondary'}">${typeLabel}</span></div>
+                </div>
+                ${isOwner() ? `
+                  <div style="display:flex; gap:6px;">
+                    <button type="button" class="btn btn-sm btn-outline" data-id="${p.id}" onclick="editSubscriptionProduct(this.dataset.id || '${p.id}')">Edit</button>
+                    <button type="button" class="btn btn-sm btn-danger" data-id="${p.id}" onclick="deleteSubscriptionProduct(this.dataset.id || '${p.id}')">✕</button>
+                  </div>
+                ` : ''}
+              </div>
+              <div class="metrics-mini-grid" style="grid-template-columns: repeat(3, 1fr); gap: 8px;">
+                <div>
+                  <div class="metric-mini-label">Capital</div>
+                  <div class="metric-mini-val" style="color:var(--muted-foreground); font-weight:700;">${formatCurrency(buy)}</div>
+                </div>
+                <div>
+                  <div class="metric-mini-label">Selling Price</div>
+                  <div class="metric-mini-val" style="color:var(--primary); font-weight:700;">${formatCurrency(sell)}</div>
+                </div>
+                <div>
+                  <div class="metric-mini-label">Profit</div>
+                  <div class="metric-mini-val" style="color:var(--success); font-weight:700;">${formatCurrency(profit)}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
 
         return `
-          <div class="item-card">
-            <div class="item-card-header">
-              <div>
-                <div class="item-card-title">${p.name}</div>
-                <div class="item-card-sub"><span class="badge ${isSolo ? 'badge-primary' : 'badge-secondary'}">${typeLabel}</span></div>
-              </div>
-              ${isOwner() ? `
-                <div style="display:flex; gap:6px;">
-                  <button type="button" class="btn btn-sm btn-outline" data-id="${p.id}" onclick="editSubscriptionProduct(this.dataset.id || '${p.id}')">Edit</button>
-                  <button type="button" class="btn btn-sm btn-danger" data-id="${p.id}" onclick="deleteSubscriptionProduct(this.dataset.id || '${p.id}')">✕</button>
-                </div>
-              ` : ''}
-            </div>
-            <div class="metrics-mini-grid" style="grid-template-columns: repeat(3, 1fr); gap: 8px;">
-              <div>
-                <div class="metric-mini-label">Capital</div>
-                <div class="metric-mini-val" style="color:var(--muted-foreground); font-weight:700;">${formatCurrency(buy)}</div>
-              </div>
-              <div>
-                <div class="metric-mini-label">Selling Price</div>
-                <div class="metric-mini-val" style="color:var(--primary); font-weight:700;">${formatCurrency(sell)}</div>
-              </div>
-              <div>
-                <div class="metric-mini-label">Profit</div>
-                <div class="metric-mini-val" style="color:var(--success); font-weight:700;">${formatCurrency(profit)}</div>
+          <div class="product-cat-group">
+            <div class="product-cat-header">
+              <div class="product-cat-title">
+                <span>${escapeHtmlAttr(cat)}</span>
+                <span class="badge badge-primary">${items.length}</span>
               </div>
             </div>
+            <div class="cards-grid">${cardsHtml}</div>
           </div>
         `;
       }).join('');
@@ -5582,7 +6438,7 @@
         ...existing,
         id: String(id),
         name,
-        category: name,
+        category: getProductBrandCategory({ name }),
         type,
         accountTypes: [type],
         buyPrice,
@@ -5623,7 +6479,7 @@
       const newProd = {
         id,
         name,
-        category: name,
+        category: getProductBrandCategory({ name }),
         type,
         accountTypes: [type],
         buyPrice,
@@ -6432,7 +7288,7 @@
       }
     }
 
-    document.getElementById('addUserForm').addEventListener('submit', function(e) {
+    document.getElementById('addUserForm').addEventListener('submit', async function(e) {
       e.preventDefault();
       const customName = document.getElementById('newUserName').value.trim();
       const rawUsername = document.getElementById('newUsername').value.trim().replace(/^@/, '');
@@ -6442,27 +7298,25 @@
       const profitPercent = commissionMode !== 'bracket' ? (parseFloat(document.getElementById('newProfitPercent').value) || 0) : 25;
       const userKey = sanitizeUserKey(rawUsername);
 
-      getRef('users/' + userKey).once('value').then(snap => {
-        if (snap.exists()) {
-          showToast('Username already exists', 'error');
-          return;
-        }
-        return getRef('users/' + userKey).set({
-          id: Date.now(),
-          customName,
-          username: rawUsername,
-          password: hashPassword(rawPassword),
-          plainPassword: rawPassword,
-          role,
-          commissionMode,
-          profitPercent,
-          createdDate: getPHTDateString(new Date())
-        }).then(() => {
-          this.reset();
-          closeUserModal();
-          showToast('Profile created!');
-        });
+      const snap = await getRef('users/' + userKey).once('value');
+      if (snap.exists()) {
+        showToast('Username already exists', 'error');
+        return;
+      }
+      const secureHash = await hashPinSecure(rawPassword, userKey);
+      await getRef('users/' + userKey).set({
+        id: Date.now(),
+        customName,
+        username: rawUsername,
+        password: secureHash,
+        role,
+        commissionMode,
+        profitPercent,
+        createdDate: getPHTDateString(new Date())
       });
+      this.reset();
+      closeUserModal();
+      showToast('Profile created!');
     });
 
     function formatUserCommModeLabel(user) {
@@ -6550,7 +7404,7 @@
     }
     function closeEditCommissionModal() { document.getElementById('editCommissionModal').classList.remove('show'); }
 
-    document.getElementById('editCommissionForm').addEventListener('submit', function(e) {
+    document.getElementById('editCommissionForm').addEventListener('submit', async function(e) {
       e.preventDefault();
       const userId = document.getElementById('editUserId').value;
       const user = users.find(u => String(u.id) === String(userId));
@@ -6566,8 +7420,8 @@
       const updates = { customName, role, commissionMode, profitPercent, avatar };
       getRef('settings/' + key).update({ avatar });
       if (newPass) {
-        updates.password = hashPassword(newPass);
-        updates.plainPassword = newPass;
+        updates.password = await hashPinSecure(newPass, key);
+        updates.plainPassword = null;
       }
 
       showSyncingIndicator();
@@ -6594,8 +7448,8 @@
 
       const updates = { customName: newName };
       if (newPin) {
-        updates.password = hashPassword(newPin);
-        updates.plainPassword = newPin;
+        updates.password = await hashPinSecure(newPin, safeKey);
+        updates.plainPassword = null;
       }
 
       showSyncingIndicator();
@@ -6657,14 +7511,165 @@
       getRef('sales').remove().then(() => showToast('Sales data cleared'));
     }
 
+    // =================== LEGACY RECEIPT MIGRATION, SEARCH & PRINT ===================
+    async function migrateLegacyReceipts() {
+      if (!isOwner()) return;
+      const legacy = (sales || []).filter(s => s.receiptUrl && String(s.receiptUrl).startsWith('data:image/'));
+      if (legacy.length === 0) {
+        showToast('All receipts are already optimized!');
+        return;
+      }
+      if (!confirm(`Move ${legacy.length} embedded receipt photos out of the sales tree into ryde/receipts? This makes loading ~95% faster without losing any receipt.`)) {
+        return;
+      }
+      const btn = document.getElementById('btnMigrateReceipts');
+      const statusEl = document.getElementById('receiptMigrationStatus');
+      if (btn) btn.disabled = true;
+      if (statusEl) {
+        statusEl.style.display = 'block';
+        statusEl.textContent = `Migrating 0 / ${legacy.length}...`;
+      }
+      let moved = 0;
+      for (const s of legacy) {
+        const uKey = s.userKey || sanitizeUserKey(s.soldBy || '');
+        if (!uKey || !s.id) continue;
+        try {
+          await getRef('receipts/' + s.id).set(s.receiptUrl);
+          await getRef(`sales/${uKey}/${s.id}`).update({ hasReceipt: true, receiptUrl: null });
+          s.hasReceipt = true;
+          s.receiptUrl = null;
+          moved++;
+          if (statusEl && (moved % 10 === 0 || moved === legacy.length)) {
+            statusEl.textContent = `Migrated ${moved} / ${legacy.length} receipts...`;
+          }
+        } catch (err) {
+          console.warn('Receipt migration error on', s.id, err);
+        }
+      }
+      if (btn) btn.disabled = false;
+      updateLegacyReceiptHint();
+      if (statusEl) statusEl.textContent = `✓ Done! Optimized ${moved} receipts.`;
+      showToast(`Optimized ${moved} receipts!`);
+    }
+
+    function printCurrentReport() {
+      window.print();
+    }
+
+    function openQuickSearchModal() {
+      document.getElementById('quickSearchModal').classList.add('show');
+      const inp = document.getElementById('quickSearchInput');
+      if (inp) {
+        inp.value = '';
+        setTimeout(() => inp.focus(), 40);
+      }
+      renderQuickSearchResults();
+    }
+
+    function closeQuickSearchModal() {
+      document.getElementById('quickSearchModal').classList.remove('show');
+    }
+
+    function renderQuickSearchResults() {
+      const container = document.getElementById('quickSearchResults');
+      if (!container) return;
+      const q = (document.getElementById('quickSearchInput')?.value || '').trim().toLowerCase();
+      const results = [];
+
+      const navViews = [
+        { view: 'dashboard', label: 'Go to Dashboard', sub: 'Overview & charts' },
+        { view: 'sales', label: 'Go to Sales Log', sub: 'All sales records' },
+        { view: 'accounts', label: 'Go to Account Tracker', sub: 'Slots & inventory' },
+        { view: 'products', label: 'Go to Products', sub: 'Catalog & prices' },
+        { view: 'salary-rules', label: 'Go to Salary Rules', sub: 'Commission brackets' },
+        { view: 'salary', label: 'Go to Admin Salary', sub: 'Weekly payouts' },
+        { view: 'settings', label: 'Go to Settings', sub: 'Profile & data tools' }
+      ];
+      navViews.forEach(v => {
+        if (!q || v.label.toLowerCase().includes(q) || v.sub.toLowerCase().includes(q)) {
+          results.push({ title: v.label, sub: v.sub, badge: 'View', action: `switchView('${v.view}'); closeQuickSearchModal();` });
+        }
+      });
+
+      if (q) {
+        getAllSubscriptionProducts().filter(p => (p.name || '').toLowerCase().includes(q)).slice(0, 5).forEach(p => {
+          results.push({
+            title: p.name,
+            sub: `Product • ${formatCurrency(p.sellPrice || 0)}`,
+            badge: getProductBrandCategory(p),
+            action: `switchView('products'); closeQuickSearchModal();`
+          });
+        });
+        (sales || []).filter(s =>
+          (s.buyerUsername || '').toLowerCase().includes(q) ||
+          (s.accountEmail || '').toLowerCase().includes(q) ||
+          (s.productName || '').toLowerCase().includes(q)
+        ).slice(0, 6).forEach(s => {
+          const safeQ = (s.buyerUsername || s.accountEmail || s.productName || '').replace(/'/g, "\\'");
+          results.push({
+            title: `${s.productName || 'Sale'} • ${s.buyerUsername || '-'}`,
+            sub: `${formatFriendlyDate(getSalePHTDate(s), true)} • ${formatCurrency(s.totalPrice || 0)}`,
+            badge: s.userName || 'Sale',
+            action: `switchView('sales'); document.getElementById('searchInput').value='${safeQ}'; renderSalesTable(); closeQuickSearchModal();`
+          });
+        });
+      }
+
+      if (results.length === 0) {
+        container.innerHTML = '<div style="font-size:12px; color:var(--muted-foreground); text-align:center; padding:18px;">No matches found</div>';
+        return;
+      }
+      container.innerHTML = results.slice(0, 12).map(r => `
+        <button type="button" class="quick-search-item" onclick="${r.action}">
+          <div>
+            <div style="font-weight:600; font-size:13px;">${escapeHtmlAttr(r.title)}</div>
+            <div style="font-size:11px; color:var(--muted-foreground);">${escapeHtmlAttr(r.sub)}</div>
+          </div>
+          <span class="badge badge-secondary">${escapeHtmlAttr(r.badge)}</span>
+        </button>
+      `).join('');
+    }
+
+    function saveUiPrefs() {
+      try {
+        localStorage.setItem('ryde_ui_prefs', JSON.stringify({
+          periodSelect: document.getElementById('periodSelect')?.value || 'week',
+          salesPeriodFilter: document.getElementById('salesPeriodFilter')?.value || 'week',
+          salesStatusFilter: document.getElementById('salesStatusFilter')?.value || 'all',
+          selectedWeekId: selectedWeekId
+        }));
+      } catch (e) {}
+    }
+
+    function restoreUiPrefs() {
+      try {
+        const raw = localStorage.getItem('ryde_ui_prefs');
+        if (!raw) return;
+        const prefs = JSON.parse(raw);
+        if (prefs.periodSelect && document.getElementById('periodSelect')) {
+          document.getElementById('periodSelect').value = prefs.periodSelect;
+        }
+        if (prefs.salesPeriodFilter && document.getElementById('salesPeriodFilter')) {
+          document.getElementById('salesPeriodFilter').value = prefs.salesPeriodFilter;
+        }
+        if (prefs.salesStatusFilter && document.getElementById('salesStatusFilter')) {
+          document.getElementById('salesStatusFilter').value = prefs.salesStatusFilter;
+        }
+        if (prefs.selectedWeekId) {
+          selectedWeekId = prefs.selectedWeekId;
+        }
+      } catch (e) {}
+    }
+
     // Event Listeners
     document.getElementById('periodSelect').addEventListener('change', () => {
+      saveUiPrefs();
       updatePeriodVisibility();
       updateUI();
     });
-    document.getElementById('dashboardWeekSelect')?.addEventListener('change', (e) => setSelectedWeek(e.target.value));
-    document.getElementById('salesWeekSelect')?.addEventListener('change', (e) => setSelectedWeek(e.target.value));
-    document.getElementById('salaryWeekSelect')?.addEventListener('change', (e) => setSelectedWeek(e.target.value));
+    document.getElementById('dashboardWeekSelect')?.addEventListener('change', (e) => { setSelectedWeek(e.target.value); saveUiPrefs(); });
+    document.getElementById('salesWeekSelect')?.addEventListener('change', (e) => { setSelectedWeek(e.target.value); saveUiPrefs(); });
+    document.getElementById('salaryWeekSelect')?.addEventListener('change', (e) => { setSelectedWeek(e.target.value); saveUiPrefs(); });
     document.getElementById('saleDateInput')?.addEventListener('change', () => {
       const pSel = document.getElementById('productSelect');
       if (pSel && pSel.value) displayProductDetails(pSel.value);
@@ -6679,16 +7684,19 @@
     });
     document.getElementById('salesStatusFilter').addEventListener('change', () => {
       salesTableVisibleLimit = 200;
+      saveUiPrefs();
       renderSalesTable();
     });
     document.getElementById('salesPeriodFilter').addEventListener('change', () => {
       salesTableVisibleLimit = 200;
+      saveUiPrefs();
       updatePeriodVisibility();
       renderSalesTable();
     });
     document.getElementById('btnExport').addEventListener('click', exportToCSV);
     document.getElementById('btnClearAll').addEventListener('click', clearAllData);
     document.getElementById('btnLogout').addEventListener('click', () => {
+      detachAllSalesListeners();
       localStorage.removeItem('session');
       window.location.href = 'index.html';
     });
@@ -6700,7 +7708,7 @@
       }
     });
 
-    // Close modals when clicking backdrop or pressing Escape
+    // Close modals when clicking backdrop or pressing Escape; Ctrl/Cmd+K quick search
     document.querySelectorAll('.modal').forEach(m => {
       m.addEventListener('click', (e) => {
         if (e.target === m) {
@@ -6710,6 +7718,11 @@
       });
     });
     document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openQuickSearchModal();
+        return;
+      }
       if (e.key === 'Escape') {
         if (document.querySelector('.calendar-popover.open')) {
           closeAllCalendarPopovers();
@@ -6722,10 +7735,14 @@
     // Boot
     function bootApp() {
       if (checkAuth()) {
+        restoreUiPrefs();
         populateWeekSelectors();
         updatePeriodVisibility();
         seedDefaultProducts();
         loadAllData();
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          navigator.serviceWorker.register('sw.js').catch(() => {});
+        }
       }
     }
 
