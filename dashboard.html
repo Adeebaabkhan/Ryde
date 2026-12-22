@@ -8010,5 +8010,20 @@
   });
 })();
 </script>
+
+<script id="ryde-spotlight-fx">
+(function(){
+  var style = document.createElement('style');
+  style.textContent = '.profile-card,.kpi-card,.stat-card{--mx:50%;--my:50%;}.profile-card::after,.kpi-card::after,.stat-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(280px circle at var(--mx) var(--my),rgba(255,255,255,0.16),transparent 62%);opacity:0;transition:opacity .3s ease;}.profile-card:hover::after,.kpi-card:hover::after,.stat-card:hover::after{opacity:1;}@keyframes rydeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}.profile-card{animation:rydeIn .55s cubic-bezier(.22,1,.36,1) both;}';
+  document.head.appendChild(style);
+  document.addEventListener('pointermove', function(e){
+    var c = e.target && e.target.closest ? e.target.closest('.profile-card,.kpi-card,.stat-card') : null;
+    if (!c) return;
+    var r = c.getBoundingClientRect();
+    c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }, {passive:true});
+})();
+</script>
 </body>
 </html>
