@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#9e2a3b">
+  <meta name="theme-color" content="#6366f1">
   <link rel="manifest" href="manifest.json">
   <title>Ryde — Sales Tracker</title>
   <script>
@@ -1679,6 +1679,137 @@
       }
     }
   </style>
+
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style id="ryde-studio-redesign">
+  
+  :root {
+    --ry-c1: #6366f1; --ry-c2: #22d3ee; --ry-c3: #a855f7;
+    --primary: #6366f1 !important;
+    --primary-hover: #4f46e5 !important;
+    --primary-soft: rgba(99, 102, 241, 0.16) !important;
+    --primary-glow: rgba(99, 102, 241, 0.34) !important;
+    --background: #f5f7ff !important;
+    --foreground: #0f1024 !important;
+    --card: rgba(255, 255, 255, 0.80) !important;
+    --border: rgba(99, 102, 241, 0.16) !important;
+    --muted: rgba(238, 242, 255, 0.72) !important;
+    --muted-foreground: #5c6082 !important;
+    --radius: 22px !important;
+  }
+  html.dark {
+    --background: #06050c !important;
+    --foreground: #f4f5ff !important;
+    --card: rgba(255, 255, 255, 0.06) !important;
+    --card-foreground: #f4f5ff !important;
+    --border: rgba(255, 255, 255, 0.13) !important;
+    --input: rgba(255, 255, 255, 0.07) !important;
+    --muted: rgba(255, 255, 255, 0.06) !important;
+    --muted-foreground: #9ea3c4 !important;
+  }
+  [data-mg-theme="midnight"] { --ry-c1:#6366f1; --ry-c2:#22d3ee; --ry-c3:#a855f7; --primary:#6366f1!important; --primary-hover:#4f46e5!important; --primary-glow:rgba(99,102,241,0.36)!important; }
+  [data-mg-theme="cyan"]     { --ry-c1:#0ea5e9; --ry-c2:#38bdf8; --ry-c3:#6366f1; --primary:#0ea5e9!important; --primary-hover:#0284c7!important; --primary-glow:rgba(14,165,233,0.36)!important; }
+  [data-mg-theme="violet"]   { --ry-c1:#8b5cf6; --ry-c2:#ec4899; --ry-c3:#38bdf8; --primary:#8b5cf6!important; --primary-hover:#7c3aed!important; --primary-glow:rgba(139,92,246,0.36)!important; }
+  [data-mg-theme="emerald"]  { --ry-c1:#10b981; --ry-c2:#06b6d4; --ry-c3:#34d399; --primary:#10b981!important; --primary-hover:#059669!important; --primary-glow:rgba(16,185,129,0.36)!important; }
+  [data-mg-theme="gold"]     { --ry-c1:#f59e0b; --ry-c2:#fbbf24; --ry-c3:#a855f7; --primary:#f59e0b!important; --primary-hover:#d97706!important; --primary-glow:rgba(245,158,11,0.34)!important; }
+  [data-mg-theme="rose"]     { --ry-c1:#f43f5e; --ry-c2:#fb923c; --ry-c3:#c084fc; --primary:#f43f5e!important; --primary-hover:#e11d48!important; --primary-glow:rgba(244,63,94,0.34)!important; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+    background-color: var(--background) !important;
+    color: var(--foreground) !important;
+    background-attachment: fixed !important;
+  }
+  h1, h2, h3, .kpi-value, .stat-value, .brand-title, .page-title {
+    font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif !important;
+    letter-spacing: -0.028em !important;
+  }
+  html.dark body {
+    background-color: #06050c !important;
+    background-image:
+      radial-gradient(62rem 40rem at 8% 4%, color-mix(in srgb, var(--ry-c1) 28%, transparent), transparent 56%),
+      radial-gradient(52rem 38rem at 92% 10%, color-mix(in srgb, var(--ry-c2) 22%, transparent), transparent 54%),
+      radial-gradient(48rem 34rem at 52% 96%, color-mix(in srgb, var(--ry-c3) 16%, transparent), transparent 56%),
+      radial-gradient(rgba(255,255,255,0.045) 1px, transparent 1px) !important;
+    background-size: auto, auto, auto, 28px 28px !important;
+  }
+  html:not(.dark) body {
+    background-image:
+      radial-gradient(56rem 38rem at 8% 6%, color-mix(in srgb, var(--ry-c1) 14%, transparent), transparent 58%),
+      radial-gradient(48rem 34rem at 92% 10%, color-mix(in srgb, var(--ry-c2) 12%, transparent), transparent 55%) !important;
+  }
+  header, nav, .topbar, .top-bar, .sidebar, .navbar {
+    backdrop-filter: blur(26px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+    border-color: var(--border) !important;
+  }
+  html.dark header, html.dark .topbar, html.dark .top-bar, html.dark .sidebar {
+    background: rgba(11, 10, 24, 0.64) !important;
+  }
+  .card, .kpi-card, .stat-card, .panel, .chart-card, .table-card, .modal-card, .modal-content,
+  .summary-card, .slot-card, .account-card, [class*="card"]:not(button):not(.btn) {
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(24px) saturate(175%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(175%) !important;
+    border-radius: 20px !important;
+    transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s ease, border-color .25s ease !important;
+  }
+  html.dark .card, html.dark .kpi-card, html.dark .stat-card, html.dark .panel,
+  html.dark .chart-card, html.dark .table-card, html.dark .modal-card, html.dark .modal-content,
+  html.dark .summary-card, html.dark .slot-card, html.dark .account-card {
+    background: linear-gradient(145deg, rgba(255,255,255,0.09), rgba(255,255,255,0.022)) !important;
+    border: 1px solid rgba(255,255,255,0.13) !important;
+    box-shadow: 0 14px 40px rgba(0,0,0,0.40), inset 0 1px 0 rgba(255,255,255,0.24) !important;
+  }
+  html:not(.dark) .card, html:not(.dark) .kpi-card, html:not(.dark) .stat-card,
+  html:not(.dark) .panel, html:not(.dark) .chart-card, html:not(.dark) .table-card,
+  html:not(.dark) .modal-card, html:not(.dark) .summary-card, html:not(.dark) .account-card {
+    background: linear-gradient(145deg, rgba(255,255,255,0.88), rgba(255,255,255,0.56)) !important;
+    border: 1px solid rgba(255,255,255,0.88) !important;
+    box-shadow: 0 12px 32px rgba(79,70,229,0.08), inset 0 1px 0 rgba(255,255,255,0.98) !important;
+  }
+  .kpi-card::before, .stat-card::before, .card::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, transparent 28%, rgba(255,255,255,0.13) 46%, transparent 62%);
+    transform: translateX(-130%); transition: transform .78s cubic-bezier(.22,1,.36,1);
+  }
+  .kpi-card:hover::before, .stat-card:hover::before { transform: translateX(130%); }
+  .kpi-card:hover, .stat-card:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--ry-c2) 50%, transparent) !important;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.42), 0 0 0 1px var(--primary-glow), inset 0 1px 0 rgba(255,255,255,0.34) !important;
+  }
+  button.btn-primary, .btn-primary, button[type="submit"] {
+    background: linear-gradient(135deg, var(--ry-c1), var(--ry-c2)) !important;
+    border: 1px solid rgba(255,255,255,0.28) !important;
+    box-shadow: 0 8px 24px var(--primary-glow), inset 0 1px 0 rgba(255,255,255,0.38) !important;
+    border-radius: 999px !important;
+    color: #fff !important;
+    font-weight: 700 !important;
+  }
+  table { border-collapse: separate !important; border-spacing: 0 !important; }
+  tbody tr:hover { background: rgba(255,255,255,0.04) !important; }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--ry-c2) !important;
+    box-shadow: 0 0 0 3px var(--primary-glow) !important;
+    outline: none !important;
+  }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--ry-c1) 48%, transparent); border-radius: 999px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  #mg-palette {
+    position: fixed; right: 18px; bottom: 18px; z-index: 9999;
+    display: flex; align-items: center; gap: 6px; padding: 8px 12px;
+    border-radius: 999px; background: rgba(12,11,24,0.78);
+    border: 1px solid rgba(255,255,255,0.20);
+    backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.48);
+  }
+  #mg-palette button { width: 15px; height: 15px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; transition: transform .18s ease; }
+  #mg-palette button:hover { transform: scale(1.25); }
+  #mg-palette button.active { border-color: #fff; transform: scale(1.18); }
+</style>
 </head>
 <body>
   <div class="app-shell">
@@ -7846,5 +7977,38 @@
   </div>
 
 <datalist id="shopAppsDatalist"></datalist>
+
+<div id="mg-palette" title="Switch Ryde theme color (Alt+G to hide/show)">
+  <button style="background:#6366f1" data-mgt="midnight" aria-label="Midnight"></button>
+  <button style="background:#0ea5e9" data-mgt="cyan" aria-label="Cyan"></button>
+  <button style="background:#8b5cf6" data-mgt="violet" aria-label="Violet"></button>
+  <button style="background:#10b981" data-mgt="emerald" aria-label="Emerald"></button>
+  <button style="background:#f59e0b" data-mgt="gold" aria-label="Gold"></button>
+  <button style="background:#f43f5e" data-mgt="rose" aria-label="Rose"></button>
+</div>
+<script>
+(function(){
+  var key = 'ryde-studio-theme';
+  var cur = localStorage.getItem(key) || 'midnight';
+  document.documentElement.setAttribute('data-mg-theme', cur);
+  var pal = document.getElementById('mg-palette');
+  var btns = pal ? pal.querySelectorAll('button') : [];
+  function sync(t){ btns.forEach(function(b){ b.classList.toggle('active', b.dataset.mgt === t); }); }
+  sync(cur);
+  btns.forEach(function(b){
+    b.addEventListener('click', function(){
+      var t = b.dataset.mgt;
+      document.documentElement.setAttribute('data-mg-theme', t);
+      localStorage.setItem(key, t);
+      sync(t);
+    });
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.altKey && e.key.toLowerCase() === 'g' && pal) {
+      pal.style.display = pal.style.display === 'none' ? 'flex' : 'none';
+    }
+  });
+})();
+</script>
 </body>
 </html>
